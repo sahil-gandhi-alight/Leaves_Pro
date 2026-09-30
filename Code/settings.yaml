@@ -1,0 +1,85 @@
+# Leave SMS Automation - Configuration
+# Environment-specific values override via environment variables
+
+application:
+  name: "Leave Approval SMS Automation"
+  version: "1.0.0"
+  environment: "development"  # development | staging | production
+  run_interval_minutes: 15
+
+database:
+  driver: "mssql+pyodbc"
+  host: '(localdb)\MSSQLLocalDB'
+  port: 1433
+  name: "LeaveApprovalSMSAutomation"
+  trusted_connection: true
+  odbc_driver: "ODBC Driver 17 for SQL Server"
+  connection_timeout: 30
+  query_timeout: 60
+  # Username/password used only when trusted_connection is false
+  username: "${DB_USERNAME}"
+  password: "${DB_PASSWORD}"
+
+twilio:
+  account_sid: "${TWILIO_ACCOUNT_SID}"
+  auth_token: "${TWILIO_AUTH_TOKEN}"
+  from_number: "${TWILIO_FROM_NUMBER}"
+  max_retries: 3
+  retry_delay_seconds: 5
+  rate_limit_per_second: 10
+
+sms:
+  max_message_length: 160
+  phone_country_code: "+1"
+  valid_phone_regex: '^\+1[2-9]\d{9}$'
+
+notification:
+  batch_size: 50
+  duplicate_window_hours: 24
+  enabled: true
+
+logging:
+  level: "INFO"
+  file_path: "logs/leave_sms_automation.log"
+  max_file_size_mb: 10
+  backup_count: 5
+  mask_pii: true
+
+monitoring:
+  daily_report_enabled: true
+  daily_report_time: "18:00"
+  alert_on_failure_threshold: 5
+  report_output_path: "reports/"
+
+scheduling:
+  type: "windows_task_scheduler"  # windows_task_scheduler | cron | azure_function
+  interval_minutes: 15
+
+alight_api:
+  active_environment: "qa"  # qa | qc
+  environments:
+    qa:
+      token_url: "https://als-api-qa-lp.alight.com/oauth2/token/generate"
+      leave_base_url: "https://saas-lp-svc-leave-qa.alssitnonprod.us-east-1.aws.alight.com/leave/v1"
+      employee_base_url: "https://saas-lp-svc-employee-qa.alssitnonprod.us-east-1.aws.alight.com/employee/v1"
+      employee_gateway_url: "https://als-api-qa-lp.alight.com/lsa/employee/v1/employees"
+      secret_name: "/secret/auto-idp/leavepro/qa/lp-user-pool-qa"
+    qc:
+      token_url: "https://als-api-qc-lp.alight.com/oauth2/token/generate"
+      leave_base_url: "https://saas-lp-svc-leave-qc.alsuatnonprod.us-east-1.aws.alight.com/leave/v1"
+      employee_base_url: "https://saas-lp-svc-employee-qc.alsuatnonprod.us-east-1.aws.alight.com/employee/v1"
+      employee_gateway_url: "https://als-api-qc-lp.alight.com/lsa/employee/v1/employees"
+      secret_name: "/secret/auto-idp/leavepro/qc/lp-user-pool-qc"
+  client_id: "${ALIGHT_CLIENT_ID}"
+  client_secret: "${ALIGHT_CLIENT_SECRET}"
+  employer_id: "280"
+  enforce_psms_check: false  # set to true to require notificationPreferenceType=PSMS before fetching phone
+  leave_status_filter: "Open"  # only process records whose leaveStatusType matches this value; leave empty to disable
+  authorization_plan_names: "Family Medical Leave Act"  # comma-separated; empty disables the filter
+  leave_id_xlsx_path: "C:\\Work\\LeaveSMS\\LeaveID.xlsx"
+
+email:
+  smtp_host: "SMTPrelay3.hewitt.com"   # set to "" to disable sending (dry-run logs instead)
+  smtp_port: 25
+  from_address: "leave-automation@alight.com"
+  to_addresses: "ranjan.thakur@alight.com"  # comma-separated

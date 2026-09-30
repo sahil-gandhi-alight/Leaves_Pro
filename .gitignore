@@ -1,0 +1,82 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# C extensions
+*.so
+
+# Distribution / packaging
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual Environments
+.venv/
+venv/
+ENV/
+env/
+env.bak/
+venv.bak/
+
+# Environment variables & secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Logs & temp files
+*.log
+logs/
+Temp/*
+!Temp/.gitkeep
+tmp/
+*.tmp
+reports/
+
+# Runtime extraction and test outputs (contains PII / PHI documents)
+Extractions/*
+!Extractions/.gitkeep
+TestResults/*
+!TestResults/.gitkeep
+*Clarification_Letter_Filled*
+Clarification_Letter_*_TEST*
+
+# Office temporary, lock, and backup files
+~$*.docx
+~$*.xlsx
+~$*.pptx
+*.bak
+*.backup
+*.live-test-bak
+*backup*.docx
+*_backup.*
+
+# OS generated files
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+[Dd]esktop.ini
+$RECYCLE.BIN/
+.DS_Store
+
+# IDEs and editors
+.vscode/
+.idea/
+*.swp
+*.swo

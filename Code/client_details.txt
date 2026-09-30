@@ -1,0 +1,184 @@
+=== BROWN UNIVERSITY HEALTH / LIFESPAN ===
+Client Facts
+15,000 Employees
+Rhode Island Health System
+(Lifespan is re-branding to Brown University Health, effective 10/15/2024. You may begin receiving calls referencing the new name, Brown University Health)
+Determination Due Days: 7
+Alight Contact Information
+Service Hours: 7:00A.M.-7:00 P.M. CST.
+Alight Phone: 844-391-6675
+Alight Fax: 518-880-6906
+Alight Email: BrownUniversityHealth@Alight.com
+Alight Mailing Address: P.O Box 299093 Lewisville, TX 75029-9093
+For overnight requests send to DEPT 00058 2671 Edmonds Ln STE 200 Lewisville TX 75067
+Self Service Portal: Employee must log into Workday
+Select My Leaves Widget which will take them to the LeavePro site
+Language Line: Inform the employee they will be on hold while you conference the interpreter
+Click on the “Hold” Icon
+Click on the “Consult” Icon
+Enter 9-1-844-204-2592
+Select Language
+You will be prompted to provide personal code enter: 104
+Outbound Call Security
+All outbound calls require that we inform the caller that the call is being recorded for quality and training purposes.
+Do not leave confidential information on a voicemail or with another individual.
+Always leave the service center’s contact information for the employee to call us back.
+Outbound Authentication:
+State the Employee’s first name only! May I please speak to _________.
+For security this call is being recorded for quality and training.
+Can you please confirm your last name -Have the employee confirm their Last Name.
+Can you please confirm your Last name and Two of the following Customer-Centric authenticators.
+DOB
+EMPLOYEE ID
+Date of Hire
+Zip code
+Inbound Security
+Greeting:
+Thank you for calling Lifespan (Brown University Health) Leave Solutions. My name is ______. How may I help you today?
+Search by Employee's ID Number
+Authentication
+EE Identifier: Use SSN
+---
+All
+Call Security
+---
+Employee Calling
+Intake and Inquiry authentication
+Verify Employee’s First and Last Name plus the remaining information below
+· DOB
+· Zip Code
+· EE ID/ last 4 of SSN (client specific)
+If was part of the acquired group BPI and shows a hire date of 12/28/25 continue with the leave request and then, please reach out to the assigned Account Manager ( Yogeshwar Jaikaran) and or Account Executive (Alicia Heitmeyer) to confirm eligibility with BUH.
+Client & Vendor Contact Information
+Massachusetts Paid Family Benefit
+NYL ( for pay only)
+1 888 842 4462
+Area/Benefit
+Company or Vendor
+Contact
+EAP
+Coastline EAP
+Judy Hoffman 401-732-9444 or toll free 1-800-445-1195 jhoffman@coastlineeap.com
+Workers Comp
+Employee and Occupational Health Services
+ahrgreaves@brownhealth.org
+LTD
+New York Life
+Phone: 800-238-2125 - from ARK
+(412) 505-7484, Eric.Rose@Cigna.com
+
+=== FISERV ===
+Number of Employees: 26,598
+Business: A global fintech and payments company with solutions for banking, global commerce, merchant acquiring, billing and payments, and point-of-sale. There are US employees in all 50 states.
+Determination Due Days: 10
+Alight Contact Information
+Service Hours: 8AM – 8PM EST Monday - Friday
+Alight Phone: (855) 500-3701
+Alight Fax: (720) 305-0030
+Alight Email: FiservLOACenter@Alight.com
+Alight Mailing Address: P.O Box 299093 Lewisville, TX 75029-9093
+For overnight requests send to DEPT 00058 2671 Edmonds Ln STE 200 Lewisville TX 75067
+Self Service Portal: https://fiserv.myleaveproservice.com/
+Language Line: Inform the employee they will be on hold while you conference the interpreter
+Click on the “Hold” Icon
+Click on the “Consult” Icon
+Enter 9-1-844-204-2592
+Select Language
+You will be prompted to provide personal code enter: 204
+Outbound Call Security
+All outbound calls require that we inform the caller that the call is being recorded for quality and training purposes.
+Do not leave confidential information on a voicemail or with another individual.
+Always leave the service center’s contact information for the employee to call us back.
+Outbound Authentication:
+State the Employee’s first name only! May I please speak to _________.
+For security this call is being recorded for quality and training.
+Can you please confirm your last name -Have the employee confirm their Last Name.
+Can you please confirm your Last name and Two of the following Customer-Centric authenticators.
+DOB
+EMPLOYEE ID
+Date of Hire
+Zip code
+Client & Vendor Contact Information
+Topic
+Vendor
+Contact
+Benefits
+Fiserv Benefits Center
+877-858-5678 8:30AM-6:30PM CT Mon-Fri
+Employee Assistance Program [EAP]
+SupportLinc
+Phone: (888) 870-7327
+Email:Fiserv.supportlinc.com
+HR/Payroll
+ASK HR
+877-527-5372 7AM-5PM CT Mon-Fri
+Long-Term Disability [LTD]
+NY Life for claims established with a date of disability prior to 1/1/25
+Metlife for claims established with a date of disability 1/1/25 forward
+NYL-800-644-5567
+Metlife-833-622-0135
+Workers’ Compensation [WC]
+Gallagher Basset
+833-798-0031
+Internal contact: Heather Davis –Heather.Davis@Fiserv.com
+
+=== DIRECTV ===
+Client Facts
+7791 total lives, working in the entertainment, technology field. There are several union groups within the employee population
+Determination Due Days: 10
+Alight Contact Information
+Service Hours: Monday through Friday 7:00AM to 7:00PM CST
+Alight Phone: 1-866-388-4772
+Alight Fax: 847-554-1023
+Alight Email: directv@alight.com & directvada@alight.com
+Alight Mailing Address: P.O Box 299093 Lewisville, TX 75029-9093
+For overnight requests send to DEPT 00058 2671 Edmonds Ln STE 200 Lewisville TX 75067
+Self Service Portal: DIRECTV uses Single Sign-on Access (SSO) to access DIRECTV EMPLOYEE PORTAL.
+DIRECTV URL https://employee.directv.com/resource
+Language Line: Inform the employee they will be on hold while you conference the interpreter
+Click on the “Hold” Icon
+Click on the “Consult” Icon
+Enter 9-1-844-204-2592
+Select Language
+You will be prompted to provide personal code enter: 125
+Outbound Call Security
+All outbound calls require that we inform the caller that the call is being recorded for quality and training purposes.
+Do not leave confidential information on a voicemail or with another individual.
+Always leave the service center’s contact information for the employee to call us back.
+Outbound Authentication:
+State the Employee’s first name only! May I please speak to _________.
+For security this call is being recorded for quality and training.
+Can you please confirm your last name -Have the employee confirm their Last Name.
+Can you please confirm your Last name and Two of the following Customer-Centric authenticators.
+DOB
+EMPLOYEE ID
+Date of Hire
+Zip code
+Client & Vendor Contact Information
+Area/Benefit
+Company or Vendor
+Contact
+Workers Comp
+Sedgwick
+855-313-1783
+STD until 03/31/2025
+Sedgwick
+855-313-1783
+LTD
+Sedgwick
+855-313-1783
+
+=== CENCORA ===
+Client Facts
+Global pharmaceutical solutions and distribution leader.
+Determination Due Days: 10
+Alight Contact Information
+Service Hours: 7:00A.M.-7:00 P.M. CST Monday - Friday
+Alight Phone: 844-391-6675
+Alight Fax: 847-554-1023
+Alight Email: CencoraLeaveCenter@Alight.com
+Alight Mailing Address: P.O Box 299093 Lewisville, TX 75029-9093
+For overnight requests send to DEPT 00058 2671 Edmonds Ln STE 200 Lewisville TX 75067
+Self Service Portal: https://myleaveproservice.com
+Language Line: 9-1-844-204-2592
+

@@ -1,0 +1,109 @@
+{
+  "_comment": "TEST config — deliberately mismatched dates + different name to verify clarification detection",
+
+  "leave_metadata": {
+    "leave_id": "269475535849",
+    "client_name": "eBay",
+    "date_form_received": "2026-08-10"
+  },
+
+  "employee": {
+    "employee_id": "20284751",
+    "name": "Sarah Mitchell",
+    "employer_name": "eBay",
+    "work_schedule": {
+      "hours_per_week": 40,
+      "schedule_description": "Monday–Friday 9am–5pm"
+    }
+  },
+
+  "family_member": {
+    "name": "Robert Mitchell",
+    "relationship": "spouse",
+    "date_of_birth": null
+  },
+
+  "leave_application": {
+    "leave_reason": "family_member_health_condition",
+
+    "continuous": {
+      "requested": true,
+      "start_date": "2026-07-24",
+      "end_date": "2026-08-06"
+    },
+
+    "intermittent": {
+      "requested": false,
+      "start_date": null,
+      "end_date": null,
+      "estimated_episodes_per_period": null,
+      "period_days": null,
+      "episode_duration_hours_or_days": null
+    },
+
+    "reduced_schedule": {
+      "requested": false,
+      "start_date": null,
+      "end_date": null,
+      "hours_per_day": null,
+      "days_per_week": null
+    }
+  },
+
+  "determination": {
+    "determination_due_date": "2026-08-20",
+    "current_leave_status": "Pending",
+    "partially_determined": false,
+    "partial_determination_start": null,
+    "partial_determination_end": null
+  },
+
+  "leavepro_data": {
+    "leavepro_employee_name": "Sarah Mitchell",
+    "leavepro_family_member_name": "Robert Mitchell",
+    "leavepro_work_schedule_hours_per_week": 40,
+    "leavepro_leave_type_on_file": "continuous",
+    "leavepro_leave_reason_on_file": "family_member_health_condition"
+  },
+
+  "form_completeness_expectations": {
+    "is_standard_chcp_form": false,
+    "_is_standard_chcp_note": "Sample 2 scenario: medical letter received, NOT standard CHCP form",
+
+    "part_a": {
+      "q1_serious_health_condition_required": true,
+      "q1_none_of_above_triggers_clarification": true,
+      "q2_job_duties_required": false,
+      "q3_icd_code_and_medical_facts_required": true,
+      "q4_adls_caregiving_required": true,
+      "q5_treatment_dates_required": true
+    },
+
+    "part_b": {
+      "specialist_contact_required_if_referred": true
+    },
+
+    "part_c": {
+      "leave_dates_required": true
+    },
+
+    "part_d": {
+      "signature_required": true,
+      "date_signed_required": true,
+      "address_required": true,
+      "phone_fax_required": true,
+      "legibility_required": true
+    }
+  },
+
+  "client_configuration": {
+    "requires_cover_page_with_letter": false,
+    "client_phone_number": "1.888.555.3299",
+    "client_fax_number": "1.888.555.3300",
+    "client_mailbox_name": "eBay LOA Center",
+    "qualified_provider_types": ["MD", "DO", "NP", "PA", "CNM", "LCSW", "PhD", "PsyD"],
+    "unqualified_provider_types": ["RN"],
+    "chiropractor_addendum_required": false,
+    "attach_blank_chcp_with_letter": false
+  }
+}

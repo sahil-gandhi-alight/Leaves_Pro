@@ -1,0 +1,152 @@
+{
+  "_comment": "Leave request config — fill this from LeavePro before running fill_clarification_letter.py --leave-config leave_request_config.json. Fields derived from all 6 clarification samples.",
+
+  "leave_metadata": {
+    "leave_id": "286303260250",
+    "client_name": "Fiserv",
+    "date_form_received": "2026-08-06",
+    "_date_form_received_note": "Used for Rule 16 old-paperwork check: provider sign date must be within 30 days of this date"
+  },
+
+  "employee": {
+    "employee_id": "10193629",
+    "name": "Lulu Paw",
+    "employer_name": "Fiserv",
+    "work_schedule": {
+      "hours_per_week": null,
+      "schedule_description": null,
+      "_note": "Sample 1: If work schedule given on employee page differs from LeavePro, LeavePro must be updated. If left null the check is skipped."
+    }
+  },
+
+  "family_member": {
+    "_note": "Populate when leave_application.leave_reason is family_member_health_condition. Name/relationship must match LeavePro.",
+    "name": "Khin So",
+    "relationship": "parent",
+    "_relationship_options": ["child", "parent", "spouse", "domestic_partner", "other"],
+    "date_of_birth": null,
+    "_date_of_birth_note": "Required only when relationship is child"
+  },
+
+  "leave_application": {
+    "leave_reason": "family_member_health_condition",
+    "_leave_reason_options": [
+      "own_health_condition",
+      "own_pregnancy",
+      "bonding_newborn",
+      "family_member_health_condition"
+    ],
+
+    "continuous": {
+      "requested": false,
+      "start_date": null,
+      "end_date": null
+    },
+
+    "intermittent": {
+      "requested": true,
+      "start_date": "2026-08-03",
+      "end_date": "2026-08-09",
+      "_note": "Sample 1: ee requested intermittent; provider certified continuous — triggers Rule 9 leave-type mismatch + Rule 10 date mismatch",
+      "estimated_episodes_per_period": null,
+      "period_days": null,
+      "episode_duration_hours_or_days": null
+    },
+
+    "reduced_schedule": {
+      "requested": false,
+      "start_date": null,
+      "end_date": null,
+      "hours_per_day": null,
+      "days_per_week": null
+    }
+  },
+
+  "determination": {
+    "determination_due_date": "2026-08-16",
+    "current_leave_status": "Pending",
+    "partially_determined": false,
+    "partial_determination_start": null,
+    "partial_determination_end": null,
+    "_partial_determination_note": "Sample 3: When provider dates partially overlap employee request, determine the overlapping period and send clarification for remaining dates"
+  },
+
+  "leavepro_data": {
+    "_note": "Cross-check values: employee page name/family-member name and work schedule must match these LeavePro values",
+    "leavepro_employee_name": "Lulu Paw",
+    "leavepro_family_member_name": "Khin So",
+    "leavepro_work_schedule_hours_per_week": null,
+    "leavepro_leave_type_on_file": "intermittent",
+    "leavepro_leave_reason_on_file": "family_member_health_condition"
+  },
+
+  "form_completeness_expectations": {
+    "_note": "Flags that tell the LLM which form sections are mandatory for this specific claim. Derived from leave_reason and Part A Q1 selection.",
+
+    "is_standard_chcp_form": true,
+    "_is_standard_chcp_note": "Sample 2: If false (medical letter / non-standard doc), verify all required info is present manually",
+
+    "part_a": {
+      "q1_serious_health_condition_required": true,
+      "q1_none_of_above_triggers_clarification": true,
+      "_q1_note": "Sample 6: If only option g (None of the above) is checked, clarification required regardless of other sections",
+
+      "q2_job_duties_required": false,
+      "_q2_note": "Required ONLY for own_health_condition. NOT required for family_member_health_condition (Samples 1, 6)",
+
+      "q3_icd_code_and_medical_facts_required": true,
+
+      "q4_adls_caregiving_required": true,
+      "_q4_note": "Required ONLY for family_member_health_condition. NOT required for own_health_condition (Sample 3, Q4 blank = correct)",
+
+      "q5_treatment_dates_required": true,
+      "_q5_note": "Sample 3: NOT mandatory when Q1 is Inpatient Care AND admission/discharge dates are provided. Set to false if inpatient."
+    },
+
+    "part_b": {
+      "specialist_contact_required_if_referred": true,
+      "_note": "Sample 2: If provider indicates referral to specialist, name and contact info must be present"
+    },
+
+    "part_c": {
+      "leave_dates_required": true,
+      "_note": "Sample 2: Missing Part C dates → clarification required"
+    },
+
+    "part_d": {
+      "signature_required": true,
+      "date_signed_required": true,
+      "address_required": true,
+      "phone_fax_required": true,
+      "legibility_required": true
+    }
+  },
+
+  "client_configuration": {
+    "requires_cover_page_with_letter": false,
+    "_cover_page_note": "Sample 3: Brown University Health — cover page with employee Name & address must accompany clarification letter",
+
+    "client_phone_number": "1.800.555.1234",
+    "_client_phone_note": "Update from DTK (client-specific). Used in 'contact us at' fields in the letter",
+    "client_fax_number": null,
+    "client_mailbox_name": null,
+    "_mailbox_note": "Email sent from client-dedicated mailbox, e.g. The Fiserv LOA Center",
+
+    "qualified_provider_types": ["MD", "DO", "NP", "PA", "CNM", "LCSW", "PhD", "PsyD", "DC_with_addendum"],
+    "_qualified_note": "Sample 2: RN alone is NOT qualified. Sample 4: DC (Chiropractor) requires client-specific addendum verification",
+    "unqualified_provider_types": ["RN"],
+
+    "chiropractor_addendum_required": false,
+    "_chiropractor_note": "Sample 4: Brown University Health — if provider is DC (Chiropractor), attach client-specific chiro addendum requesting: license name, subluxation confirmation, treatment dates (last 6 months), X-ray evidence",
+
+    "attach_blank_chcp_with_letter": false,
+    "_attach_blank_note": "Sample 5: Set true when paperwork is older than 30 days so provider can submit a fresh form",
+
+    "upload_url": "www.fiserv-leaves.com",
+    "_upload_url_note": "URL for employee to upload updated documentation (appears as [URL.com] in template)",
+    "fax_number": "1.800.555.5678",
+    "_fax_number_note": "Fax number for submitting updated documentation (appears as [1.XXX.XXX.XXXX] under Fax: in template)",
+    "mailing_address": "Alight Solutions, PO Box 1234, Lincoln, NE 68512",
+    "_mailing_address_note": "Mailing address for submitting updated documentation (appears as [Address] in template)"
+  }
+}
