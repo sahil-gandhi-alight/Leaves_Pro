@@ -46,6 +46,18 @@ Address: 456 Oak Avenue, Chicago, IL 60601
 Phone: 1.888.555.1234"""
 
 
+def _mock_assess(analysis, leave_cfg, today_str, employee_name):
+    """Fallback local mock assessment when running with --mock (no Bedrock credentials)."""
+    return {
+        "decision": "SEND_CLARIFICATION",
+        "clarification_needed": True,
+        "employee_name": employee_name,
+        "today_str": today_str,
+        "clarification_questions": [],
+        "triggered_rules": ["RULE_MOCK_FALLBACK"]
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(
         description="Test the clarification assessment step without running the full pipeline."
