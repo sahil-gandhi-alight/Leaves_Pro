@@ -1290,7 +1290,7 @@ def main():
         except ValueError as exc:
             parser.error(str(exc))
 
-    tenant = cfg.get("tenant") or cfg.get("Tenant") or args.tenant or "FISERV"
+    tenant = cfg.get("tenant") or cfg.get("Tenant") or args.tenant or ""
     employer_id = cfg.get("employerId") or cfg.get("employerid", "")
     employee_id = cfg.get("employeeId") or cfg.get("employeeid", "")
     leave_id = args.leave_id or cfg.get("leaveId") or cfg.get("leave_id", "")
@@ -1317,17 +1317,23 @@ def main():
     leave_data = None
     if leave_id and token:
         try:
-            print(f"Fetching leave details for leave ID {leave_id} (tenant {tenant}, env {args.env}) …")
-            leave_data = get_leave_details(token, tenant, leave_id, env=args.env)
+            lookup_tenant = tenant or "LIFESPAN"
+            print(f"Fetching leave details for leave ID {leave_id} (tenant {lookup_tenant}, env {args.env}) …")
+            leave_data = get_leave_details(token, lookup_tenant, leave_id, env=args.env)
             if not employer_id and leave_data.get("employerId"):
                 employer_id = str(leave_data["employerId"])
             if not employee_id and leave_data.get("employeeId"):
                 employee_id = str(leave_data["employeeId"])
             if leave_data.get("tenant"):
                 tenant = leave_data["tenant"]
+            elif not tenant:
+                tenant = lookup_tenant
             print(f"  Resolved from Leave API: employerId={employer_id}, employeeId={employee_id}, tenant={tenant}")
         except Exception as exc:
             print(f"  Warning: could not query leave details from {args.env}: {exc}")
+
+    if not tenant:
+        tenant = "LIFESPAN"
 
     if not all([tenant, employer_id, employee_id]):
         parser.error(

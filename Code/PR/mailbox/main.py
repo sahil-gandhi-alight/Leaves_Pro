@@ -38,7 +38,34 @@ s3_client = boto3.client("s3", region_name=os.environ.get("AWS_REGION", "us-east
 sqs_client = boto3.client("sqs", region_name=os.environ.get("AWS_REGION", "us-east-1"))
 
 
+
+def load_mailbox_credentials():
+    """Load credentials from Secrets Manager if configured or if client secret is missing."""
+    global TENANT_ID, CLIENT_ID, CLIENT_SECRET, USER_EMAIL
+    secret_name = os.environ.get("MAILBOX_SECRET_NAME", "")
+    if secret_name or not CLIENT_SECRET:
+        target_secret = secret_name or "/secret/auto-idp/leave/pr/lp-prod-azure-app"
+        try:
+            sm = boto3.client("secretsmanager", region_name=os.environ.get("AWS_REGION", "us-east-1"))
+            res = sm.get_secret_value(SecretId=target_secret)
+            data = json.loads(res["SecretString"])
+            clean = {str(k).strip(): str(v).strip() for k, v in data.items()}
+            if clean.get("CLIENT_ID"):
+                CLIENT_ID = clean.get("CLIENT_ID")
+            if clean.get("CLIENT_SECRET"):
+                CLIENT_SECRET = clean.get("CLIENT_SECRET")
+            if clean.get("TENANT_ID"):
+                TENANT_ID = clean.get("TENANT_ID")
+            if clean.get("USER_EMAIL"):
+                USER_EMAIL = clean.get("USER_EMAIL")
+            logger.info("Loaded mailbox credentials from Secrets Manager: %s (Client ID: %s)", target_secret, CLIENT_ID)
+        except Exception as e:
+            logger.warning("Could not load credentials from secret '%s': %s", target_secret, e)
+
 def get_graph_token() -> str:
+    global CLIENT_SECRET
+    if not CLIENT_SECRET:
+        load_mailbox_credentials()
     url = f"https://login.microsoftonline.com/{TENANT_ID}/oauth2/v2.0/token"
     data = {
         "client_id": CLIENT_ID,
@@ -64,7 +91,7 @@ def get_effective_user_email(token: str) -> str:
         if r.status_code == 200:
             _active_user_email = candidate
             return _active_user_email
-        elif r.status_code == 403 and candidate != "robotic.00102@alight.com":
+        elif r.status_code == 403 and "aaf27ab5" in CLIENT_ID and candidate != "robotic.00102@alight.com":
             logger.warning("Mailbox %s returned 403 AccessDenied; falling back to robotic.00102@alight.com", candidate)
             _active_user_email = "robotic.00102@alight.com"
             return _active_user_email

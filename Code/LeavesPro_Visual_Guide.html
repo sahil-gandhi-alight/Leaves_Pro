@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LeavesPro Master Architecture & Complete Code Reference (All 84 Functions)</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #161922; }
+    ::-webkit-scrollbar-thumb { background: #2b303c; border-radius: 4px; }
+    .badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; }
+    .step-node:hover { transform: translateY(-2px); transition: all 0.2s ease; }
+    pre code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+  </style>
+</head>
+<body class="bg-[#0f1117] text-[#f0f3f6] antialiased min-h-screen p-4 sm:p-6 lg:p-8">
+
+  <!-- TOP HEADER -->
+  <header class="max-w-7xl mx-auto mb-8 bg-[#161922] border border-[#2b303c] rounded-2xl p-6 sm:p-8 shadow-xl relative overflow-hidden">
+    <div class="absolute -right-16 -top-16 w-64 h-64 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="absolute -left-16 -bottom-16 w-64 h-64 bg-blue-500/10 rounded-full blur-3xl pointer-events-none"></div>
+    
+    <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+      <div>
+        <div class="flex flex-wrap items-center gap-2 mb-2">
+          <span class="badge bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">LeavesPro IDP Engine</span>
+          <span class="badge bg-blue-500/20 text-blue-400 border border-blue-500/30">Exhaustive Code Reference</span>
+          <span class="badge bg-purple-500/20 text-purple-400 border border-purple-500/30">84 Functions Fully Documented</span>
+          <span class="badge bg-amber-500/20 text-amber-400 border border-amber-500/30">Core Cloud + Local/</span>
+        </div>
+        <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
+          LeavesPro: Clarification Letter Automation
+        </h1>
+        <p class="text-slate-400 mt-2 text-base sm:text-lg max-w-3xl">
+          Complete visual breakdown of the architecture, end-to-end data flow, and an exhaustive function-by-function reference of every file across the core serverless engine and local utilities.
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-3">
+        <a href="#section-1" class="px-4 py-2 rounded-xl text-xs font-semibold bg-[#2b303c] hover:bg-slate-700 text-slate-200 transition">1. Architecture</a>
+        <a href="#section-2" class="px-4 py-2 rounded-xl text-xs font-semibold bg-blue-600/20 hover:bg-blue-600/30 text-blue-300 border border-blue-500/30 transition">2. E2E Flow</a>
+        <a href="#section-3" class="px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/30 transition">3. All 84 Functions</a>
+      </div>
+    </div>
+
+    <!-- QUICK STATS -->
+    <div class="mt-6 pt-6 border-t border-[#2b303c] grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
+      <div class="bg-[#0f1117]/70 p-3 rounded-xl border border-[#2b303c]">
+        <div class="text-2xl font-extrabold text-emerald-400">8</div>
+        <div class="text-xs text-slate-400">Core Cloud Modules</div>
+      </div>
+      <div class="bg-[#0f1117]/70 p-3 rounded-xl border border-[#2b303c]">
+        <div class="text-2xl font-extrabold text-blue-400">6</div>
+        <div class="text-xs text-slate-400">Local Tool & Test Files</div>
+      </div>
+      <div class="bg-[#0f1117]/70 p-3 rounded-xl border border-[#2b303c]">
+        <div class="text-2xl font-extrabold text-purple-400">84</div>
+        <div class="text-xs text-slate-400">Total Functions Documented</div>
+      </div>
+      <div class="bg-[#0f1117]/70 p-3 rounded-xl border border-[#2b303c]">
+        <div class="text-2xl font-extrabold text-amber-400">23</div>
+        <div class="text-xs text-slate-400">Table Deficiency Rows</div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto space-y-12">
+
+    <!-- ===================================================================== -->
+    <!-- PILLAR 1: OVERVIEW OF CODE STRUCTURE -->
+    <!-- ===================================================================== -->
+    <section id="section-1" class="scroll-mt-6">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <span class="text-xs uppercase tracking-wider text-emerald-400 font-semibold">Pillar 1</span>
+          <h2 class="text-2xl font-bold text-white">Repository Structure & Architecture</h2>
+        </div>
+        <span class="badge bg-slate-800 text-slate-300 border border-slate-700">Clean Separation</span>
+      </div>
+
+      <p class="text-slate-400 text-sm mb-6 max-w-4xl">
+        The repository cleanly separates <strong>Production Cloud Lambda code</strong> (under <code class="text-emerald-300">Code/</code>) from <strong>Local Diagnostic & Test Tools</strong> (under <code class="text-blue-300">local/</code>).
+      </p>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+        
+        <!-- CARD 1: PRODUCTION CODE -->
+        <div class="bg-[#161922] border border-emerald-500/30 rounded-2xl p-6 shadow-sm">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="p-2.5 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+            </div>
+            <div>
+              <h3 class="font-bold text-lg text-white">Production Cloud Code (<code class="text-emerald-300">Code/</code>)</h3>
+              <p class="text-xs text-slate-400">Deployed directly to AWS Lambda serverless runtime</p>
+            </div>
+          </div>
+          <ul class="space-y-3 text-xs">
+            <li class="p-3 rounded-xl bg-[#0f1117] border border-[#2b303c]">
+              <span class="font-mono text-emerald-300 font-bold block mb-1">Code/mailbox_lambda_package/main.py (10 functions)</span>
+              <span class="text-slate-400">Scheduled Mailbox Ingestor: polls robotic.00102@alight.com via Microsoft Graph API, parses Leave IDs, uploads attachments to S3, and dispatches to AWS SQS.</span>
+            </li>
+            <li class="p-3 rounded-xl bg-[#0f1117] border border-[#2b303c]">
+              <span class="font-mono text-emerald-300 font-bold block mb-1">Code/lambda_package/ (7 modules, 25 functions)</span>
+              <span class="text-slate-400">Core Worker Lambda triggered by SQS: LeavePro Core API client (<code class="text-slate-300">api_client.py</code>), Azure OCR (<code class="text-slate-300">azure_ocr.py</code>), Bedrock AI (<code class="text-slate-300">bedrock_evaluator.py</code>), client facts (<code class="text-slate-300">client_info.py</code>), Word builder (<code class="text-slate-300">letter_generator.py</code>), and email dispatcher (<code class="text-slate-300">email_sender.py</code>).</span>
+            </li>
+            <li class="p-3 rounded-xl bg-[#0f1117] border border-[#2b303c]">
+              <span class="font-mono text-emerald-300 font-bold block mb-1">Code/fill_clarification_letter.py (29 functions)</span>
+              <span class="text-slate-400">Original comprehensive standalone CLI generator containing end-to-end token generation, API querying, local PDF OCR, Bedrock reasoning, Word populating, and SMTP emailing.</span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- CARD 2: LOCAL UTILITIES & TESTS -->
+        <div class="bg-[#161922] border border-blue-500/30 rounded-2xl p-6 shadow-sm">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="p-2.5 rounded-lg bg-blue-500/10 text-blue-400 border border-blue-500/20">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
+            </div>
+            <div>
+              <h3 class="font-bold text-lg text-white">Local Tools & Test Suite (<code class="text-blue-300">local/</code>)</h3>
+              <p class="text-xs text-slate-400">Developer diagnostic tools and automated end-to-end test cases</p>
+            </div>
+          </div>
+          <ul class="space-y-3 text-xs">
+            <li class="p-3 rounded-xl bg-[#0f1117] border border-[#2b303c]">
+              <span class="font-mono text-blue-300 font-bold block mb-1">local/process_mailbox.py (12 functions)</span>
+              <span class="text-slate-400">Local desktop diagnostic runner for testing Microsoft Graph API connections, listing folder structures, checking unread counts, and testing attachment downloading into <code class="text-slate-300">Extractions/</code>.</span>
+            </li>
+            <li class="p-3 rounded-xl bg-[#0f1117] border border-[#2b303c]">
+              <span class="font-mono text-blue-300 font-bold block mb-1">local/tests/ (5 test modules, 5 functions)</span>
+              <span class="text-slate-400">Live test suite:
+                <br/>• <code class="text-slate-300">run_all_live_tests.py</code>: Unified suite runner
+                <br/>• <code class="text-slate-300">test_case_1_missing_leave_id.py</code>: Business error verification
+                <br/>• <code class="text-slate-300">test_case_2_email_notes_sufficient.py</code>: Appian notes fast-path test
+                <br/>• <code class="text-slate-300">test_case_3_insufficient_notes_with_pdf.py</code>: Azure DI OCR test
+                <br/>• <code class="text-slate-300">test_case_4_leave_id_only.py</code>: Core API metadata-only test
+              </span>
+            </li>
+            <li class="p-3 rounded-xl bg-[#0f1117] border border-[#2b303c]">
+              <span class="font-mono text-slate-400 font-bold block mb-1">Removed app.py</span>
+              <span class="text-slate-500">The temporary Flask UI (<code class="text-slate-400">app.py</code>) and its templates have been cleanly decommissioned as requested.</span>
+            </li>
+          </ul>
+        </div>
+
+      </div>
+
+      <!-- VISUAL ARCHITECTURE PIPELINE -->
+      <div class="bg-[#161922] border border-[#2b303c] rounded-2xl p-6 shadow-lg">
+        <h3 class="text-lg font-bold text-white mb-2">High-Level System Flowchart</h3>
+        <p class="text-xs text-slate-400 mb-6">
+          How data travels from the inbound Outlook message to the finished Word document and result email.
+        </p>
+
+        <div class="relative overflow-x-auto pb-4">
+          <div class="min-w-[800px] flex items-center justify-between gap-3 text-xs">
+            
+            <div class="step-node flex-1 bg-[#0f1117] border border-slate-700/80 rounded-xl p-4 text-center">
+              <div class="text-slate-400 text-[10px] uppercase font-bold tracking-wider mb-1">Step 1</div>
+              <div class="font-bold text-slate-200 text-sm mb-1">Outlook Mailbox</div>
+              <p class="text-[11px] text-slate-400">robotic.00102@alight.com</p>
+              <div class="mt-2 text-[10px] text-emerald-400 font-mono">MS Graph API</div>
+            </div>
+
+            <div class="text-slate-500 font-bold">➔</div>
+
+            <div class="step-node flex-1 bg-emerald-950/30 border border-emerald-500/40 rounded-xl p-4 text-center">
+              <div class="text-emerald-400 text-[10px] uppercase font-bold tracking-wider mb-1">Step 2</div>
+              <div class="font-bold text-emerald-300 text-sm mb-1">Mailbox Lambda</div>
+              <p class="text-[11px] text-slate-400">Regex detects Leave ID, pairs PDF, pushes SQS</p>
+              <div class="mt-2 text-[10px] text-emerald-400 font-mono">mailbox_lambda_package</div>
+            </div>
+
+            <div class="text-slate-500 font-bold">➔</div>
+
+            <div class="step-node flex-1 bg-amber-950/30 border border-amber-500/40 rounded-xl p-4 text-center">
+              <div class="text-amber-400 text-[10px] uppercase font-bold tracking-wider mb-1">Step 3</div>
+              <div class="font-bold text-amber-300 text-sm mb-1">AWS SQS Queue</div>
+              <p class="text-[11px] text-slate-400">Buffers requests for reliable processing</p>
+              <div class="mt-2 text-[10px] text-amber-400 font-mono">auto-idp-leave-clarification-queue</div>
+            </div>
+
+            <div class="text-slate-500 font-bold">➔</div>
+
+            <div class="step-node flex-1 bg-blue-950/30 border border-blue-500/40 rounded-xl p-4 text-center">
+              <div class="text-blue-400 text-[10px] uppercase font-bold tracking-wider mb-1">Step 4</div>
+              <div class="font-bold text-blue-300 text-sm mb-1">Worker Lambda</div>
+              <p class="text-[11px] text-slate-400">LeavePro API + Notes / Azure OCR + Client facts</p>
+              <div class="mt-2 text-[10px] text-blue-400 font-mono">lambda_package/main.py</div>
+            </div>
+
+            <div class="text-slate-500 font-bold">➔</div>
+
+            <div class="step-node flex-1 bg-purple-950/30 border border-purple-500/40 rounded-xl p-4 text-center">
+              <div class="text-purple-400 text-[10px] uppercase font-bold tracking-wider mb-1">Step 5</div>
+              <div class="font-bold text-purple-300 text-sm mb-1">DOCX & Email Out</div>
+              <p class="text-[11px] text-slate-400">Green highlight table, S3 upload, Graph API email</p>
+              <div class="mt-2 text-[10px] text-purple-400 font-mono">letter_generator.py</div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- PILLAR 2: END-TO-END EXECUTION PATH -->
+    <!-- ===================================================================== -->
+    <section id="section-2" class="scroll-mt-6">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <span class="text-xs uppercase tracking-wider text-blue-400 font-semibold">Pillar 2</span>
+          <h2 class="text-2xl font-bold text-white">The End-to-End Execution Path</h2>
+        </div>
+        <span class="badge bg-blue-500/20 text-blue-300 border border-blue-500/30">Lifecycle Steps</span>
+      </div>
+
+      <div class="space-y-4">
+        
+        <div class="bg-[#161922] border border-[#2b303c] rounded-xl p-5">
+          <div class="flex items-start gap-4">
+            <div class="flex-shrink-0 w-8 h-8 rounded-full bg-blue-500/20 border border-blue-500/40 text-blue-400 flex items-center justify-center font-bold text-sm">1</div>
+            <div class="flex-1">
+              <h4 class="font-bold text-base text-white">Mailbox Intake & Leave ID Validation</h4>
+              <p class="text-xs text-slate-400 mt-1 leading-relaxed">
+                <code class="text-slate-300">mailbox_lambda_package/main.py</code> polls <code class="text-slate-300">robotic.00102@alight.com</code> via Microsoft Graph API. It searches for a 10–14 digit Leave ID across the email body, subject line, and attached PDF filenames. If no ID is found, it sends an immediate business failure email (<code class="text-amber-300">send_missing_leave_id_email()</code>) asking the sender to provide the ID and halts without queuing.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-[#161922] border border-[#2b303c] rounded-xl p-5">
+          <div class="flex items-start gap-4">
+            <div class="flex-shrink-0 w-8 h-8 rounded-full bg-blue-500/20 border border-blue-500/40 text-blue-400 flex items-center justify-center font-bold text-sm">2</div>
+            <div class="flex-1">
+              <h4 class="font-bold text-base text-white">Claim Partitioning & SQS Queue Dispatch</h4>
+              <p class="text-xs text-slate-400 mt-1 leading-relaxed">
+                If an email contains multiple claims (e.g. 3 Leave IDs with separate Appian notes sections), <code class="text-slate-300">parse_claims_from_email()</code> splits the text per claim, pairs each claim with its matching PDF attachment, uploads the PDF to S3 (<code class="text-slate-300">inputs/{leave_id}_{filename}</code>), and publishes individual JSON payloads to the AWS SQS input queue. The email is marked read once dispatched.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-[#161922] border border-[#2b303c] rounded-xl p-5">
+          <div class="flex items-start gap-4">
+            <div class="flex-shrink-0 w-8 h-8 rounded-full bg-blue-500/20 border border-blue-500/40 text-blue-400 flex items-center justify-center font-bold text-sm">3</div>
+            <div class="flex-1">
+              <h4 class="font-bold text-base text-white">LeavePro Core API Master Data Enrichment (Tier 1)</h4>
+              <p class="text-xs text-slate-400 mt-1 leading-relaxed">
+                The worker Lambda (<code class="text-slate-300">lambda_package/main.py</code>) receives the message from SQS and calls <code class="text-slate-300">api_client.enrich_leave_record()</code>:
+                <br/>• Retrieves Cognito OAuth2 token from AWS Secrets Manager (<code class="text-slate-300">/secret/auto-idp/leavepro/qa/lp-user-pool-qa</code>).
+                <br/>• Queries <code class="text-slate-300">/leaves/{tenant}/{leave_id}</code> for Employer ID, Employee ID, and Leave Start/End dates.
+                <br/>• Queries <code class="text-slate-300">/employees/{tenant}/{employer_id}/{employee_id}</code> for legal full name and employer name.
+                <br/>• Queries <code class="text-slate-300">.../addresses</code> to fetch primary mailing address (Line 1, City, State, Zip).
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-[#161922] border border-[#2b303c] rounded-xl p-5">
+          <div class="flex items-start gap-4">
+            <div class="flex-shrink-0 w-8 h-8 rounded-full bg-blue-500/20 border border-blue-500/40 text-blue-400 flex items-center justify-center font-bold text-sm">4</div>
+            <div class="flex-1">
+              <h4 class="font-bold text-base text-white">Clinical Sourcing: Email Notes vs Azure OCR (Tier 2 & 3)</h4>
+              <p class="text-xs text-slate-400 mt-1 leading-relaxed">
+                <code class="text-slate-300">evaluate_email_notes_sufficiency()</code> evaluates whether the email body contains clinical notes for Parts A, B, C, or D:
+                <br/>• <strong>If YES (Fast-Path):</strong> Uses the email text directly and <strong>skips Azure Document Intelligence OCR entirely</strong>, saving time and API cost.
+                <br/>• <strong>If NO & PDF Attached:</strong> Downloads the PDF from S3 and calls <code class="text-slate-300">azure_ocr.extract_text_from_pdf_bytes()</code> to extract text via Azure Document Intelligence layout model.
+                <br/>• <strong>If NO & No PDF:</strong> Gracefully falls back to LeavePro API metadata only without failing.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-[#161922] border border-[#2b303c] rounded-xl p-5">
+          <div class="flex items-start gap-4">
+            <div class="flex-shrink-0 w-8 h-8 rounded-full bg-blue-500/20 border border-blue-500/40 text-blue-400 flex items-center justify-center font-bold text-sm">5</div>
+            <div class="flex-1">
+              <h4 class="font-bold text-base text-white">Client Facts & Contact Resolution</h4>
+              <p class="text-xs text-slate-400 mt-1 leading-relaxed">
+                <code class="text-slate-300">client_info.get_client_info()</code> parses <code class="text-slate-300">client_details.txt</code>. It resolves the specific client (Brown University Health / Lifespan, Fiserv, DIRECTV, Cencora) and injects their phone (in <code class="text-emerald-300">+1.XXX.XXX.XXXX</code> dot format), fax, mailing address, portal URL, and service hours into the context.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-[#161922] border border-[#2b303c] rounded-xl p-5">
+          <div class="flex items-start gap-4">
+            <div class="flex-shrink-0 w-8 h-8 rounded-full bg-blue-500/20 border border-blue-500/40 text-blue-400 flex items-center justify-center font-bold text-sm">6</div>
+            <div class="flex-1">
+              <h4 class="font-bold text-base text-white">Word Document Generation & Table Highlighting</h4>
+              <p class="text-xs text-slate-400 mt-1 leading-relaxed">
+                <code class="text-slate-300">letter_generator.fill_clarification_letter()</code> loads <code class="text-slate-300">Clarification Letter Template.docx</code>:
+                <br/>• Replaces employee name, address, client name, Leave ID, and today's date.
+                <br/>• Computes due dates (<code class="text-emerald-300">today + 10 days</code>).
+                <br/>• Iterates through all 23 rows of Table 0 in the template. Populates Column 1 with extracted provider notes.
+                <br/>• Highlights triggered deficiency questions in <strong>bright green</strong> (<code class="text-emerald-300">WD_COLOR_INDEX.BRIGHT_GREEN</code>) so physicians clearly see what clarification is needed while keeping non-deficient rows intact!
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-[#161922] border border-[#2b303c] rounded-xl p-5">
+          <div class="flex items-start gap-4">
+            <div class="flex-shrink-0 w-8 h-8 rounded-full bg-blue-500/20 border border-blue-500/40 text-blue-400 flex items-center justify-center font-bold text-sm">7</div>
+            <div class="flex-1">
+              <h4 class="font-bold text-base text-white">S3 Archiving, JSON Logging & Result Email Dispatch</h4>
+              <p class="text-xs text-slate-400 mt-1 leading-relaxed">
+                The generated DOCX is uploaded to <code class="text-slate-300">s3://.../clarification_letters/{leave_id}/Clarification_Letter_{leave_id}.docx</code>. A complete JSON audit payload is stored under <code class="text-slate-300">processing_logs/</code>. Finally, <code class="text-purple-300">email_sender.send_clarification_result_email()</code> dispatches an HTML email back to the original sender (preserving CCs) with the DOCX attached.
+              </p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- PILLAR 3: EXHAUSTIVE FUNCTION-BY-FUNCTION REFERENCE (ALL 84 FUNCTIONS) -->
+    <!-- ===================================================================== -->
+    <section id="section-3" class="scroll-mt-6">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
+        <div>
+          <span class="text-xs uppercase tracking-wider text-emerald-400 font-semibold">Pillar 3</span>
+          <h2 class="text-2xl font-bold text-white">Exhaustive Function-by-Function Reference</h2>
+          <p class="text-slate-400 text-xs mt-1">Every function across every file, with exact arguments, return types, and step-by-step documentation.</p>
+        </div>
+
+        <!-- SEARCH BAR -->
+        <div class="w-full md:w-80">
+          <input type="text" id="fnSearchInput" placeholder="Type function name or keyword (e.g. ocr, token, table)..." 
+                 class="w-full px-3 py-2 bg-[#161922] border border-[#2b303c] rounded-xl text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-emerald-500">
+        </div>
+      </div>
+
+      <div class="space-y-8" id="functionsContainer">
+
+        <!-- ========================================== -->
+        <!-- GROUP A: CORE CLOUD LAMBDA PACKAGES -->
+        <!-- ========================================== -->
+        <div class="border-b border-[#2b303c] pb-2">
+          <h3 class="text-xl font-bold text-emerald-400">Section A: Core Cloud Lambda Packages</h3>
+          <p class="text-xs text-slate-400">Deployed to AWS Lambda serverless runtime.</p>
+        </div>
+
+        <!-- FILE: lambda_package/main.py -->
+        <div class="file-card bg-[#161922] border border-[#2b303c] rounded-2xl p-6 shadow-sm">
+          <div class="flex items-center justify-between border-b border-[#2b303c] pb-3 mb-4">
+            <div>
+              <span class="badge bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">Main Worker Orchestrator</span>
+              <h4 class="text-base font-bold text-white font-mono mt-1">Code/lambda_package/main.py</h4>
+            </div>
+            <span class="text-xs text-slate-400 font-mono">3 Functions</span>
+          </div>
+          <div class="space-y-4">
+
+            <div class="fn-entry p-4 rounded-xl bg-[#0f1117] border border-[#2b303c]">
+              <div class="flex items-baseline justify-between mb-1">
+                <span class="font-mono text-sm font-bold text-emerald-400">evaluate_email_notes_sufficiency(text: str) -> tuple</span>
+                <span class="badge bg-slate-800 text-slate-400">Line 34</span>
+              </div>
+              <p class="text-xs text-slate-300 mb-2">Evaluates whether email text contains clinical claim notes for Parts A to D. If at least one section (Part A, B, C, or D) is present, it returns sufficient=True so Azure OCR is skipped.</p>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-2 text-[11px] font-mono bg-slate-900/60 p-2 rounded-lg border border-slate-800">
+                <div><span class="text-blue-400 font-semibold">Args:</span> text (str)</div>
+                <div><span class="text-purple-400 font-semibold">Returns:</span> (is_sufficient: bool, rationale: str, parsed_notes: dict)</div>
+              </div>
+            </div>
+
+            <div class="fn-entry p-4 rounded-xl bg-[#0f1117] border border-[#2b303c]">
+              <div class="flex items-baseline justify-between mb-1">
+                <span class="font-mono text-sm font-bold text-emerald-400">process_single_leave_record(record_data: dict) -> dict</span>
+                <span class="badge bg-slate-800 text-slate-400">Line 83</span>
+              </div>
+              <p class="text-xs text-slate-300 mb-2">Processes a single leave record end-to-end: API master data enrichment, clinical sourcing decision (email notes vs PDF OCR), client facts resolution, Word letter generation, S3 artifact upload, JSON audit logging, and Graph API result email dispatch.</p>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-2 text-[11px] font-mono bg-slate-900/60 p-2 rounded-lg border border-slate-800">
+                <div><span class="text-blue-400 font-semibold">Args:</span> record_data (dict)</div>
+                <div><span class="text-purple-400 font-semibold">Returns:</span> result_summary (dict with leave_id, decision, output_s3_uri, email_response_sent)</div>
+              </div>
+            </div>
+
+            <div class="fn-entry p-4 rounded-xl bg-[#0f1117] border border-[#2b303c]">
+              <div class="flex items-baseline justify-between mb-1">
+                <span class="font-mono text-sm font-bold text-emerald-400">lambda_handler(event, context) -> dict</span>
+                <span class="badge bg-slate-800 text-slate-400">Line 394</span>
+              </div>
+              <p class="text-xs text-slate-300 mb-2">AWS Lambda entrypoint. Routes dynamically between SQS batch events, S3 trigger events, and direct test JSON payloads. Catches record-level exceptions and dispatches failure notification emails.</p>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-2 text-[11px] font-mono bg-slate-900/60 p-2 rounded-lg border border-slate-800">
+                <div><span class="text-blue-400 font-semibold">Args:</span> event (dict), context (object)</div>
+                <div><span class="text-purple-400 font-semibold">Returns:</span> HTTP response dict (statusCode: 200, results: [...])</div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- FILE: mailbox_lambda_package/main.py -->
+        <div class="file-card bg-[#161922] border border-[#2b303c] rounded-2xl p-6 shadow-sm">
+          <div class="flex items-center justify-between border-b border-[#2b303c] pb-3 mb-4">
+            <div>
+              <span class="badge bg-teal-500/20 text-teal-400 border border-teal-500/30">Mailbox Ingestion Lambda</span>
+              <h4 class="text-base font-bold text-white font-mono mt-1">Code/mailbox_lambda_package/main.py</h4>
+            </div>
+            <span class="text-xs text-slate-400 font-mono">10 Functions</span>
+          </div>
+          <div class="space-y-4">
+
+            <div class="fn-entry p-4 rounded-xl bg-[#0f1117] border border-[#2b303c]">
+              <span class="font-mono text-sm font-bold text-teal-400 block mb-1">get_graph_token() -> str (Line 41)</span>
+              <p class="text-xs text-slate-300">Requests OAuth2 Bearer token from Microsoft Graph API login endpoint using client credentials grant.</p>
+            </div>
+
+            <div class="fn-entry p-4 rounded-xl bg-[#0f1117] border border-[#2b303c]">
+              <span class="font-mono text-sm font-bold text-teal-400 block mb-1">get_effective_user_email(token: str) -> str (Line 56)</span>
+              <p class="text-xs text-slate-300">Tests access to the configured user mailbox; if 403 AccessDenied occurs, gracefully falls back to robotic.00102@alight.com.</p>
+            </div>
+
+            <div class="fn-entry p-4 rounded-xl bg-[#0f1117] border border-[#2b303c]">
+              <span class="font-mono text-sm font-bold text-teal-400 block mb-1">get_mail_folder_id(token: str, folder_name: str) -> str (Line 79)</span>
+              <p class="text-xs text-slate-300">Finds the specific mail folder ID (default: "Inbox") in the user's Microsoft Graph mailbox.</p>
+            </div>
+
+            <div class="fn-entry p-4 rounded-xl bg-[#0f1117] border border-[#2b303c]">
+              <span class="font-mono text-sm font-bold text-teal-400 block mb-1">fetch_pdf_attachments(token: str, message_id: str) -> list (Line 91)</span>
+              <p class="text-xs text-slate-300">Fetches message attachments via Graph API, filters for PDF documents, decodes base64 content bytes, and returns a list of attachment dicts.</p>
+            </div>
+
+            <div class="fn-entry p-4 rounded-xl bg-[#0f1117] border border-[#2b303c]">
+              <span class="font-mono text-sm font-bold text-teal-400 block mb-1">mark_message_read(token: str, message_id: str) (Line 116)</span>
+              <p class="text-xs text-slate-300">Sends a PATCH request to Microsoft Graph to mark an email as read once its claims are published to SQS.</p>
+            </div>
+
+            <div class="fn-entry p-4 rounded-xl bg-[#0f1117] border border-[#2b303c]">
+              <span class="font-mono text-sm font-bold text-teal-400 block mb-1">send_missing_leave_id_email(token: str, recipient_email: str, original_subject: str, cc_recipients: list = None) -> bool (Line 130)</span>
+              <p class="text-xs text-slate-300">Sends an immediate business rejection alert back to the email sender when an email contains no 10-14 digit Leave ID.</p>
+            </div>
+
+            <div class="fn-entry p-4 rounded-xl bg-[#0f1117] border border-[#2b303c]">
+              <span class="font-mono text-sm font-bold text-teal-400 block mb-1">parse_claims_from_email(subject: str, body: str, attachments: list) -> list (Line 199)</span>
+              <p class="text-xs text-slate-300">Parses multi-claim emails partitioned by 10-14 digit Leave IDs. Matches each claim section to its corresponding PDF attachment, extracting tenant and employee name.</p>
+            </div>
+
+            <div class="fn-entry p-4 rounded-xl bg-[#0f1117] border border-[#2b303c]">
+              <span class="font-mono text-sm font-bold text-teal-400 block mb-1">process_message_and_dispatch(token: str, msg: dict) -> list (Line 318)</span>
+              <p class="text-xs text-slate-300">Uploads claim PDF to S3 (<code class="text-slate-300">inputs/{leave_id}_{filename}</code>), builds SQS payload with email metadata, and dispatches the task to the AWS SQS queue.</p>
+            </div>
+
+            <div class="fn-entry p-4 rounded-xl bg-[#0f1117] border border-[#2b303c]">
+              <span class="font-mono text-sm font-bold text-teal-400 block mb-1">get_candidate_messages(token: str, include_read: bool = False, max_items: int = 100, target_message_id: str = None) -> list (Line 414)</span>
+              <p class="text-xs text-slate-300">Queries the mailbox folder for unread candidate messages, filtering out system alerts (CONTROL-M).</p>
+            </div>
+
+            <div class="fn-entry p-4 rounded-xl bg-[#0f1117] border border-[#2b303c]">
+              <span class="font-mono text-sm font-bold text-teal-400 block mb-1">lambda_handler(event, context) -> dict (Line 450)</span>
+              <p class="text-xs text-slate-300">Scheduled Lambda entrypoint triggered by EventBridge cron. Executes the mailbox scan cycle and dispatches claims to SQS.</p>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- FILE: lambda_package/api_client.py -->
+        <div class="file-card bg-[#161922] border border-[#2b303c] rounded-2xl p-6 shadow-sm">
+          <div class="flex items-center justify-between border-b border-[#2b303c] pb-3 mb-4">
+            <div>
+              <span class="badge bg-indigo-500/20 text-indigo-400 border border-indigo-500/30">API Integration</span>
+              <h4 class="text-base font-bold text-white font-mono mt-1">Code/lambda_package/api_client.py</h4>
+            </div>
+            <span class="text-xs text-slate-400 font-mono">6 Functions</span>
+          </div>
+          <div class="space-y-4">
+
+            <div class="fn-entry p-4 rounded-xl bg-[#0f1117] border border-[#2b303c]">
+              <span class="font-mono text-sm font-bold text-indigo-400 block mb-1">get_bearer_token() -> str (Line 20)</span>
+              <p class="text-xs text-slate-300">Fetches OAuth2 Bearer token from AWS Secrets Manager (<code class="text-slate-300">/secret/auto-idp/leavepro/qa/lp-user-pool-qa</code>) and caches it in memory.</p>
+            </div>
+
+            <div class="fn-entry p-4 rounded-xl bg-[#0f1117] border border-[#2b303c]">
+              <span class="font-mono text-sm font-bold text-indigo-400 block mb-1">get_qa_bearer_token() -> str (Line 81)</span>
+              <p class="text-xs text-slate-300">Generates fallback QA Bearer token using QA Client credentials.</p>
+            </div>
+
+            <div class="fn-entry p-4 rounded-xl bg-[#0f1117] border border-[#2b303c]">
+              <span class="font-mono text-sm font-bold text-indigo-400 block mb-1">get_leave_details(tenant: str, leave_id: str, token: str = None) -> dict (Line 102)</span>
+              <p class="text-xs text-slate-300">Queries LeavePro Core API <code class="text-slate-300">/leaves/{tenant}/{leave_id}</code> to retrieve employer ID, employee ID, and leave start/end dates.</p>
+            </div>
+
+            <div class="fn-entry p-4 rounded-xl bg-[#0f1117] border border-[#2b303c]">
+              <span class="font-mono text-sm font-bold text-indigo-400 block mb-1">get_employee_details(tenant: str, employer_id: str, employee_id: str, token: str = None, base_url: str = None) -> dict (Line 129)</span>
+              <p class="text-xs text-slate-300">Queries Employee API <code class="text-slate-300">/employees/{tenant}/{employer_id}/{employee_id}</code> to retrieve employee legal name and employer name.</p>
+            </div>
+
+            <div class="fn-entry p-4 rounded-xl bg-[#0f1117] border border-[#2b303c]">
+              <span class="font-mono text-sm font-bold text-indigo-400 block mb-1">get_employee_addresses(tenant: str, employer_id: str, employee_id: str, token: str = None, base_url: str = None) -> list (Line 143)</span>
+              <p class="text-xs text-slate-300">Queries <code class="text-slate-300">.../addresses</code> to retrieve mailing, home, and primary physical address records.</p>
+            </div>
+
+            <div class="fn-entry p-4 rounded-xl bg-[#0f1117] border border-[#2b303c]">
+              <span class="font-mono text-sm font-bold text-indigo-400 block mb-1">enrich_leave_record(tenant: str, leave_id: str, token: str = None) -> dict (Line 157)</span>
+              <p class="text-xs text-slate-300">High-level enrichment wrapper. Cycles through candidate tenants (FISERV, LIFESPAN, CENCORA, DIRECT TV) if tenant is blank, resolves employee name, employer name, and formats address line 1, city, state, and zip.</p>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- FILE: lambda_package/azure_ocr.py -->
+        <div class="file-card bg-[#161922] border border-[#2b303c] rounded-2xl p-6 shadow-sm">
+          <div class="flex items-center justify-between border-b border-[#2b303c] pb-3 mb-4">
+            <div>
+              <span class="badge bg-cyan-500/20 text-cyan-400 border border-cyan-500/30">Document OCR</span>
+              <h4 class="text-base font-bold text-white font-mono mt-1">Code/lambda_package/azure_ocr.py</h4>
+            </div>
+            <span class="text-xs text-slate-400 font-mono">2 Functions</span>
+          </div>
+          <div class="space-y-4">
+
+            <div class="fn-entry p-4 rounded-xl bg-[#0f1117] border border-[#2b303c]">
+              <span class="font-mono text-sm font-bold text-cyan-400 block mb-1">get_azure_di_key() -> str (Line 20)</span>
+              <p class="text-xs text-slate-300">Retrieves Azure Document Intelligence subscription key from AWS SSM Parameter Store (<code class="text-slate-300">/deploymentconfig/auto-idp-ysa-claims/s3/dv/di_key</code>).</p>
+            </div>
+
+            <div class="fn-entry p-4 rounded-xl bg-[#0f1117] border border-[#2b303c]">
+              <span class="font-mono text-sm font-bold text-cyan-400 block mb-1">extract_text_from_pdf_bytes(pdf_bytes: bytes, max_wait_seconds: int = 90) -> str (Line 33)</span>
+              <p class="text-xs text-slate-300">Sends raw PDF bytes via standard HTTP POST to Azure Document Intelligence (<code class="text-slate-300">prebuilt-layout:analyze</code> model). Polls the Operation-Location header every 2 seconds until status is succeeded, returning full multi-page text.</p>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- FILE: lambda_package/bedrock_evaluator.py -->
+        <div class="file-card bg-[#161922] border border-[#2b303c] rounded-2xl p-6 shadow-sm">
+          <div class="flex items-center justify-between border-b border-[#2b303c] pb-3 mb-4">
+            <div>
+              <span class="badge bg-amber-500/20 text-amber-400 border border-amber-500/30">AI & LLM Reasoning</span>
+              <h4 class="text-base font-bold text-white font-mono mt-1">Code/lambda_package/bedrock_evaluator.py</h4>
+            </div>
+            <span class="text-xs text-slate-400 font-mono">3 Functions</span>
+          </div>
+          <div class="space-y-4">
+
+            <div class="fn-entry p-4 rounded-xl bg-[#0f1117] border border-[#2b303c]">
+              <span class="font-mono text-sm font-bold text-amber-400 block mb-1">call_bedrock(system_prompt: str, user_prompt: str) -> str (Line 146)</span>
+              <p class="text-xs text-slate-300">Invokes Claude Sonnet 4.5 (<code class="text-slate-300">us.anthropic.claude-sonnet-4-5-20250929-v1:0</code>) on AWS Bedrock runtime with temperature 0.0.</p>
+            </div>
+
+            <div class="fn-entry p-4 rounded-xl bg-[#0f1117] border border-[#2b303c]">
+              <span class="font-mono text-sm font-bold text-amber-400 block mb-1">analyze_medical_form(form_text: str) -> dict (Line 175)</span>
+              <p class="text-xs text-slate-300">Prompts Claude to parse OCR clinical notes into a strict JSON schema containing patient, condition, leave schedule, and exact provider notes for Parts A-D.</p>
+            </div>
+
+            <div class="fn-entry p-4 rounded-xl bg-[#0f1117] border border-[#2b303c]">
+              <span class="font-mono text-sm font-bold text-amber-400 block mb-1">assess_clarification_needed(extracted_form: dict, leave_config_summary: str) -> dict (Line 180)</span>
+              <p class="text-xs text-slate-300">Prompts Claude to assess the 16 standard LeavePro clinical clarification rules (missing dates, frequencies, category G check, missing signature).</p>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- FILE: lambda_package/client_info.py -->
+        <div class="file-card bg-[#161922] border border-[#2b303c] rounded-2xl p-6 shadow-sm">
+          <div class="flex items-center justify-between border-b border-[#2b303c] pb-3 mb-4">
+            <div>
+              <span class="badge bg-pink-500/20 text-pink-400 border border-pink-500/30">Client Facts Knowledge Base</span>
+              <h4 class="text-base font-bold text-white font-mono mt-1">Code/lambda_package/client_info.py</h4>
+            </div>
+            <span class="text-xs text-slate-400 font-mono">3 Functions</span>
+          </div>
+          <div class="space-y-4">
+
+            <div class="fn-entry p-4 rounded-xl bg-[#0f1117] border border-[#2b303c]">
+              <span class="font-mono text-sm font-bold text-pink-400 block mb-1">format_phone_number(raw_num: str) -> str (Line 18)</span>
+              <p class="text-xs text-slate-300">Standardizes phone or fax numbers into standard <code class="text-emerald-300">+1.XXX.XXX.XXXX</code> dot-notation format.</p>
+            </div>
+
+            <div class="fn-entry p-4 rounded-xl bg-[#0f1117] border border-[#2b303c]">
+              <span class="font-mono text-sm font-bold text-pink-400 block mb-1">load_all_client_facts(txt_path: str = None) -> dict (Line 36)</span>
+              <p class="text-xs text-slate-300">Parses <code class="text-slate-300">client_details.txt</code> into a dictionary keyed by client name (Lifespan / Brown Univ, Fiserv, DIRECTV, Cencora). Extracts phone, fax, hours, and portal URLs.</p>
+            </div>
+
+            <div class="fn-entry p-4 rounded-xl bg-[#0f1117] border border-[#2b303c]">
+              <span class="font-mono text-sm font-bold text-pink-400 block mb-1">get_client_info(tenant_or_name: str) -> dict (Line 123)</span>
+              <p class="text-xs text-slate-300">Retrieves the specific client configuration dictionary for a given tenant or client alias.</p>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- FILE: lambda_package/letter_generator.py -->
+        <div class="file-card bg-[#161922] border border-[#2b303c] rounded-2xl p-6 shadow-sm">
+          <div class="flex items-center justify-between border-b border-[#2b303c] pb-3 mb-4">
+            <div>
+              <span class="badge bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">Document Generator</span>
+              <h4 class="text-base font-bold text-white font-mono mt-1">Code/lambda_package/letter_generator.py</h4>
+            </div>
+            <span class="text-xs text-slate-400 font-mono">6 Functions</span>
+          </div>
+          <div class="space-y-4">
+
+            <div class="fn-entry p-4 rounded-xl bg-[#0f1117] border border-[#2b303c]">
+              <span class="font-mono text-sm font-bold text-emerald-400 block mb-1">parse_appian_notes(text: str) -> dict (Line 67)</span>
+              <p class="text-xs text-slate-300">Regex parser to extract structured Appian claim notes from email body into Part A (Factors, Job Duties, Diagnosis), Part B (Meds, Referrals), Part C (Leave Schedule), and Part D (Signature).</p>
+            </div>
+
+            <div class="fn-entry p-4 rounded-xl bg-[#0f1117] border border-[#2b303c]">
+              <span class="font-mono text-sm font-bold text-emerald-400 block mb-1">extract_all_provider_notes(leave_config: dict) -> dict (Line 145)</span>
+              <p class="text-xs text-slate-300">Merges regex Appian notes, Claude's table_row_notes, and structured medical facts into a single unified note lookup.</p>
+            </div>
+
+            <div class="fn-entry p-4 rounded-xl bg-[#0f1117] border border-[#2b303c]">
+              <span class="font-mono text-sm font-bold text-emerald-400 block mb-1">_set_cell_text(cell, text: str, highlight_color=None) (Line 217)</span>
+              <p class="text-xs text-slate-300">Helper to cleanly replace all paragraphs inside a Word table cell with fresh text and apply run highlight colors.</p>
+            </div>
+
+            <div class="fn-entry p-4 rounded-xl bg-[#0f1117] border border-[#2b303c]">
+              <span class="font-mono text-sm font-bold text-emerald-400 block mb-1">populate_table_provider_notes(table, notes: dict, assessment: dict) (Line 229)</span>
+              <p class="text-xs text-slate-300">Iterates through all 23 rows of Table 0 in the template. Populates Column 1 ("Provider notes") and applies <code class="text-emerald-300">WD_COLOR_INDEX.BRIGHT_GREEN</code> to deficient rows.</p>
+            </div>
+
+            <div class="fn-entry p-4 rounded-xl bg-[#0f1117] border border-[#2b303c]">
+              <span class="font-mono text-sm font-bold text-emerald-400 block mb-1">fill_clarification_letter(leave_id: str, assessment: dict, leave_config: dict, output_path: str, as_of_date: datetime = None) -> str (Line 293)</span>
+              <p class="text-xs text-slate-300">Master document builder: loads template, substitutes employee placeholders, client phone, portal URLs, due dates (+10 days), removes CM instructions, populates the 23-row table, and saves the file.</p>
+            </div>
+
+            <div class="fn-entry p-4 rounded-xl bg-[#0f1117] border border-[#2b303c]">
+              <span class="font-mono text-sm font-bold text-emerald-400 block mb-1">process_runs(runs, para_text="") (Line 372 - Inner Function)</span>
+              <p class="text-xs text-slate-300">Inner run-level replacer inside fill_clarification_letter. Scans runs with yellow highlight, performs placeholder substitution, and turns them bright green or red pill.</p>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- FILE: lambda_package/email_sender.py -->
+        <div class="file-card bg-[#161922] border border-[#2b303c] rounded-2xl p-6 shadow-sm">
+          <div class="flex items-center justify-between border-b border-[#2b303c] pb-3 mb-4">
+            <div>
+              <span class="badge bg-purple-500/20 text-purple-400 border border-purple-500/30">Email Dispatcher</span>
+              <h4 class="text-base font-bold text-white font-mono mt-1">Code/lambda_package/email_sender.py</h4>
+            </div>
+            <span class="text-xs text-slate-400 font-mono">5 Functions</span>
+          </div>
+          <div class="space-y-4">
+
+            <div class="fn-entry p-4 rounded-xl bg-[#0f1117] border border-[#2b303c]">
+              <span class="font-mono text-sm font-bold text-purple-400 block mb-1">get_graph_token() -> str (Line 41)</span>
+              <p class="text-xs text-slate-300">Obtains Microsoft Graph OAuth2 access token for sending outbound emails.</p>
+            </div>
+
+            <div class="fn-entry p-4 rounded-xl bg-[#0f1117] border border-[#2b303c]">
+              <span class="font-mono text-sm font-bold text-purple-400 block mb-1">render_field_html(val: str, is_link: bool = False) -> str (Line 59)</span>
+              <p class="text-xs text-slate-300">Formats HTML values: wraps missing fields (<code class="text-rose-400">&lt;&lt;Not Found&gt;&gt;</code>) in a styled bold red pill badge.</p>
+            </div>
+
+            <div class="fn-entry p-4 rounded-xl bg-[#0f1117] border border-[#2b303c]">
+              <span class="font-mono text-sm font-bold text-purple-400 block mb-1">_send_graph_message(to_recipients: list, cc_recipients: list, subject: str, html_content: str, attachments: list = None) -> bool (Line 68)</span>
+              <p class="text-xs text-slate-300">Internal helper to dispatch email via Microsoft Graph API sendMail endpoint. Handles recipient filtering and 403 fallback sender.</p>
+            </div>
+
+            <div class="fn-entry p-4 rounded-xl bg-[#0f1117] border border-[#2b303c]">
+              <span class="font-mono text-sm font-bold text-purple-400 block mb-1">send_clarification_result_email(...) -> bool (Line 150)</span>
+              <p class="text-xs text-slate-300">Sends the successful result email back to requester, attaching the generated DOCX and including formatted client contacts.</p>
+            </div>
+
+            <div class="fn-entry p-4 rounded-xl bg-[#0f1117] border border-[#2b303c]">
+              <span class="font-mono text-sm font-bold text-purple-400 block mb-1">send_failure_email(...) -> bool (Line 286)</span>
+              <p class="text-xs text-slate-300">Sends error alert emails: BUSINESS alerts to claim requesters with instructions, and TECHNICAL alerts to developers with full stack trace.</p>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- GROUP B: STANDALONE CLI ENGINE -->
+        <!-- ========================================== -->
+        <div class="border-b border-[#2b303c] pb-2 pt-4">
+          <h3 class="text-xl font-bold text-amber-400">Section B: Standalone CLI Engine</h3>
+          <p class="text-xs text-slate-400">Comprehensive script for direct local execution without AWS Lambda.</p>
+        </div>
+
+        <!-- FILE: fill_clarification_letter.py -->
+        <div class="file-card bg-[#161922] border border-[#2b303c] rounded-2xl p-6 shadow-sm">
+          <div class="flex items-center justify-between border-b border-[#2b303c] pb-3 mb-4">
+            <div>
+              <span class="badge bg-amber-500/20 text-amber-400 border border-amber-500/30">Local / Standalone Pipeline</span>
+              <h4 class="text-base font-bold text-white font-mono mt-1">Code/fill_clarification_letter.py</h4>
+            </div>
+            <span class="text-xs text-slate-400 font-mono">29 Functions</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+            <div class="fn-entry p-3 rounded-xl bg-[#0f1117] border border-[#2b303c]">
+              <span class="font-mono text-xs font-bold text-amber-400 block mb-1">fetch_alight_token(env="qa") -> str (Line 88)</span>
+              <p class="text-[11px] text-slate-300">Retrieves Bearer token via env, Secrets Manager, or SSM Parameter Store.</p>
+            </div>
+
+            <div class="fn-entry p-3 rounded-xl bg-[#0f1117] border border-[#2b303c]">
+              <span class="font-mono text-xs font-bold text-amber-400 block mb-1">_api_headers(token: str) -> dict (Line 164)</span>
+              <p class="text-[11px] text-slate-300">Builds HTTP headers with Authorization Bearer token.</p>
+            </div>
+
+            <div class="fn-entry p-3 rounded-xl bg-[#0f1117] border border-[#2b303c]">
+              <span class="font-mono text-xs font-bold text-amber-400 block mb-1">get_employee_details(...) -> dict (Line 171)</span>
+              <p class="text-[11px] text-slate-300">Queries Employee REST API for employee demographics.</p>
+            </div>
+
+            <div class="fn-entry p-3 rounded-xl bg-[#0f1117] border border-[#2b303c]">
+              <span class="font-mono text-xs font-bold text-amber-400 block mb-1">get_employee_addresses(...) -> Any (Line 178)</span>
+              <p class="text-[11px] text-slate-300">Queries Employee address endpoint for mailing addresses.</p>
+            </div>
+
+            <div class="fn-entry p-3 rounded-xl bg-[#0f1117] border border-[#2b303c]">
+              <span class="font-mono text-xs font-bold text-amber-400 block mb-1">get_employee_contacts(...) -> Any (Line 185)</span>
+              <p class="text-[11px] text-slate-300">Queries Employee contacts endpoint for phone numbers.</p>
+            </div>
+
+            <div class="fn-entry p-3 rounded-xl bg-[#0f1117] border border-[#2b303c]">
+              <span class="font-mono text-xs font-bold text-amber-400 block mb-1">get_leave_details(...) -> dict (Line 195)</span>
+              <p class="text-[11px] text-slate-300">Queries Leave Core API for claim dates and metadata.</p>
+            </div>
+
+            <div class="fn-entry p-3 rounded-xl bg-[#0f1117] border border-[#2b303c]">
+              <span class="font-mono text-xs font-bold text-amber-400 block mb-1">load_leave_config(path: str) -> dict (Line 209)</span>
+              <p class="text-[11px] text-slate-300">Loads <code class="text-slate-300">leave_request_config.json</code> file.</p>
+            </div>
+
+            <div class="fn-entry p-3 rounded-xl bg-[#0f1117] border border-[#2b303c]">
+              <span class="font-mono text-xs font-bold text-amber-400 block mb-1">leave_config_summary(cfg: dict) -> str (Line 219)</span>
+              <p class="text-[11px] text-slate-300">Builds human-readable leave summary for LLM prompt.</p>
+            </div>
+
+            <div class="fn-entry p-3 rounded-xl bg-[#0f1117] border border-[#2b303c]">
+              <span class="font-mono text-xs font-bold text-amber-400 block mb-1">extract_employee_name(details) -> str (Line 363)</span>
+              <p class="text-[11px] text-slate-300">Extracts 'FirstName LastName' from API payload.</p>
+            </div>
+
+            <div class="fn-entry p-3 rounded-xl bg-[#0f1117] border border-[#2b303c]">
+              <span class="font-mono text-xs font-bold text-amber-400 block mb-1">extract_employer_name(details) -> str (Line 374)</span>
+              <p class="text-[11px] text-slate-300">Extracts employer/client name from API payload.</p>
+            </div>
+
+            <div class="fn-entry p-3 rounded-xl bg-[#0f1117] border border-[#2b303c]">
+              <span class="font-mono text-xs font-bold text-amber-400 block mb-1">extract_address(addresses) -> dict (Line 389)</span>
+              <p class="text-[11px] text-slate-300">Extracts addressLine1, addressLine2, city, state, zip.</p>
+            </div>
+
+            <div class="fn-entry p-3 rounded-xl bg-[#0f1117] border border-[#2b303c]">
+              <span class="font-mono text-xs font-bold text-amber-400 block mb-1">get_addr_type(a: dict) -> str (Line 398 - Inner)</span>
+              <p class="text-[11px] text-slate-300">Helper to normalize address code ('MAIL', 'HOME', 'PRIMARY').</p>
+            </div>
+
+            <div class="fn-entry p-3 rounded-xl bg-[#0f1117] border border-[#2b303c]">
+              <span class="font-mono text-xs font-bold text-amber-400 block mb-1">extract_contact_phone(contacts) -> str (Line 424)</span>
+              <p class="text-[11px] text-slate-300">Extracts first personal contact phone number found.</p>
+            </div>
+
+            <div class="fn-entry p-3 rounded-xl bg-[#0f1117] border border-[#2b303c]">
+              <span class="font-mono text-xs font-bold text-amber-400 block mb-1">_get_azure_di_key() -> str (Line 447)</span>
+              <p class="text-[11px] text-slate-300">Fetches Azure Document Intelligence key from SSM.</p>
+            </div>
+
+            <div class="fn-entry p-3 rounded-xl bg-[#0f1117] border border-[#2b303c]">
+              <span class="font-mono text-xs font-bold text-amber-400 block mb-1">extract_text_from_pdf(pdf_path: str) -> str (Line 454)</span>
+              <p class="text-[11px] text-slate-300">Sends a local PDF file path to Azure Document Intelligence OCR.</p>
+            </div>
+
+            <div class="fn-entry p-3 rounded-xl bg-[#0f1117] border border-[#2b303c]">
+              <span class="font-mono text-xs font-bold text-amber-400 block mb-1">_get_bedrock_client() (Line 504)</span>
+              <p class="text-[11px] text-slate-300">Initializes boto3 bedrock-runtime client with fallback profiles.</p>
+            </div>
+
+            <div class="fn-entry p-3 rounded-xl bg-[#0f1117] border border-[#2b303c]">
+              <span class="font-mono text-xs font-bold text-amber-400 block mb-1">invoke_bedrock(prompt, system_text, model_id) -> dict (Line 535)</span>
+              <p class="text-[11px] text-slate-300">Calls AWS Bedrock Converse API and returns parsed JSON.</p>
+            </div>
+
+            <div class="fn-entry p-3 rounded-xl bg-[#0f1117] border border-[#2b303c]">
+              <span class="font-mono text-xs font-bold text-amber-400 block mb-1">analyze_medical_form(ocr_text: str) -> dict (Line 609)</span>
+              <p class="text-[11px] text-slate-300">Analyzes OCR text with Bedrock to get structured form data.</p>
+            </div>
+
+            <div class="fn-entry p-3 rounded-xl bg-[#0f1117] border border-[#2b303c]">
+              <span class="font-mono text-xs font-bold text-amber-400 block mb-1">build_employee_info_text(...) -> str (Line 749)</span>
+              <p class="text-[11px] text-slate-300">Composes employee summary for clarification assessment prompt.</p>
+            </div>
+
+            <div class="fn-entry p-3 rounded-xl bg-[#0f1117] border border-[#2b303c]">
+              <span class="font-mono text-xs font-bold text-amber-400 block mb-1">assess_clarification_needed(...) -> dict (Line 784)</span>
+              <p class="text-[11px] text-slate-300">Calls Bedrock to assess 16 clarification rules.</p>
+            </div>
+
+            <div class="fn-entry p-3 rounded-xl bg-[#0f1117] border border-[#2b303c]">
+              <span class="font-mono text-xs font-bold text-amber-400 block mb-1">_get_nested(data: dict, dotted_path: str) (Line 833)</span>
+              <p class="text-[11px] text-slate-300">Retrieves value from nested dict via dot syntax (e.g. 'part_a.q1').</p>
+            </div>
+
+            <div class="fn-entry p-3 rounded-xl bg-[#0f1117] border border-[#2b303c]">
+              <span class="font-mono text-xs font-bold text-amber-400 block mb-1">fill_table_with_analysis(doc, analysis) (Line 845)</span>
+              <p class="text-[11px] text-slate-300">Fills Provider notes column (col 1) in table 0 based on LLM output.</p>
+            </div>
+
+            <div class="fn-entry p-3 rounded-xl bg-[#0f1117] border border-[#2b303c]">
+              <span class="font-mono text-xs font-bold text-amber-400 block mb-1">prune_table_to_triggered_rules(doc, issues) (Line 943)</span>
+              <p class="text-[11px] text-slate-300">Removes non-triggered table rows from the Word template.</p>
+            </div>
+
+            <div class="fn-entry p-3 rounded-xl bg-[#0f1117] border border-[#2b303c]">
+              <span class="font-mono text-xs font-bold text-amber-400 block mb-1">fill_document(...) (Line 999)</span>
+              <p class="text-[11px] text-slate-300">Fills all yellow-highlighted placeholders in Clarification Letter.</p>
+            </div>
+
+            <div class="fn-entry p-3 rounded-xl bg-[#0f1117] border border-[#2b303c]">
+              <span class="font-mono text-xs font-bold text-amber-400 block mb-1">process_runs(runs, para_text="") (Line 1067 - Inner)</span>
+              <p class="text-[11px] text-slate-300">Inner run-level text replacer for placeholders.</p>
+            </div>
+
+            <div class="fn-entry p-3 rounded-xl bg-[#0f1117] border border-[#2b303c]">
+              <span class="font-mono text-xs font-bold text-amber-400 block mb-1">_load_email_settings() -> dict (Line 1137)</span>
+              <p class="text-[11px] text-slate-300">Loads SMTP email configuration from settings.yaml.</p>
+            </div>
+
+            <div class="fn-entry p-3 rounded-xl bg-[#0f1117] border border-[#2b303c]">
+              <span class="font-mono text-xs font-bold text-amber-400 block mb-1">send_clarification_email(...) (Line 1147)</span>
+              <p class="text-[11px] text-slate-300">Sends the filled Word letter as an email attachment via SMTP.</p>
+            </div>
+
+            <div class="fn-entry p-3 rounded-xl bg-[#0f1117] border border-[#2b303c]">
+              <span class="font-mono text-xs font-bold text-amber-400 block mb-1">parse_config(config_str: str) -> dict (Line 1222)</span>
+              <p class="text-[11px] text-slate-300">Parses CLI '--config "tenant=xx,employerId=xx,employeeId=xx"' string.</p>
+            </div>
+
+            <div class="fn-entry p-3 rounded-xl bg-[#0f1117] border border-[#2b303c]">
+              <span class="font-mono text-xs font-bold text-amber-400 block mb-1">main() (Line 1234)</span>
+              <p class="text-[11px] text-slate-300">CLI main function: parses arguments and runs the pipeline.</p>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- GROUP C: LOCAL DIAGNOSTICS & TEST SUITE -->
+        <!-- ========================================== -->
+        <div class="border-b border-[#2b303c] pb-2 pt-4">
+          <h3 class="text-xl font-bold text-blue-400">Section C: Local Diagnostics & Tests (<code class="text-blue-300">local/</code>)</h3>
+          <p class="text-xs text-slate-400">Offline diagnostic tools and live test suite.</p>
+        </div>
+
+        <!-- FILE: local/process_mailbox.py -->
+        <div class="file-card bg-[#161922] border border-[#2b303c] rounded-2xl p-6 shadow-sm">
+          <div class="flex items-center justify-between border-b border-[#2b303c] pb-3 mb-4">
+            <div>
+              <span class="badge bg-blue-500/20 text-blue-400 border border-blue-500/30">Local Mailbox Tool</span>
+              <h4 class="text-base font-bold text-white font-mono mt-1">local/process_mailbox.py</h4>
+            </div>
+            <span class="text-xs text-slate-400 font-mono">12 Functions</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+            <div class="fn-entry p-3 rounded-xl bg-[#0f1117] border border-[#2b303c]">
+              <span class="font-mono text-xs font-bold text-blue-400 block mb-1">load_mailbox_config() -> dict (Line 63)</span>
+              <p class="text-[11px] text-slate-300">Loads mailbox config from settings.yaml or environment variables.</p>
+            </div>
+
+            <div class="fn-entry p-3 rounded-xl bg-[#0f1117] border border-[#2b303c]">
+              <span class="font-mono text-xs font-bold text-blue-400 block mb-1">get_access_token(...) -> str (Line 118)</span>
+              <p class="text-[11px] text-slate-300">Retrieves OAuth2 access token for Microsoft Graph API.</p>
+            </div>
+
+            <div class="fn-entry p-3 rounded-xl bg-[#0f1117] border border-[#2b303c]">
+              <span class="font-mono text-xs font-bold text-blue-400 block mb-1">get_mail_folder_id(...) -> str (Line 146)</span>
+              <p class="text-[11px] text-slate-300">Finds folder ID by name (checking top-level and child folders).</p>
+            </div>
+
+            <div class="fn-entry p-3 rounded-xl bg-[#0f1117] border border-[#2b303c]">
+              <span class="font-mono text-xs font-bold text-blue-400 block mb-1">list_mail_folders(...) -> list (Line 177)</span>
+              <p class="text-[11px] text-slate-300">Lists all mail folders and their unread/total message counts.</p>
+            </div>
+
+            <div class="fn-entry p-3 rounded-xl bg-[#0f1117] border border-[#2b303c]">
+              <span class="font-mono text-xs font-bold text-blue-400 block mb-1">get_unread_emails(...) -> list (Line 195)</span>
+              <p class="text-[11px] text-slate-300">Retrieves unread emails from the specified mail folder.</p>
+            </div>
+
+            <div class="fn-entry p-3 rounded-xl bg-[#0f1117] border border-[#2b303c]">
+              <span class="font-mono text-xs font-bold text-blue-400 block mb-1">download_attachments(...) -> list (Line 224)</span>
+              <p class="text-[11px] text-slate-300">Downloads file attachments to disk (defaults to Extractions/).</p>
+            </div>
+
+            <div class="fn-entry p-3 rounded-xl bg-[#0f1117] border border-[#2b303c]">
+              <span class="font-mono text-xs font-bold text-blue-400 block mb-1">mark_as_read(...) -> bool (Line 263)</span>
+              <p class="text-[11px] text-slate-300">Sends PATCH request to mark an email message as read.</p>
+            </div>
+
+            <div class="fn-entry p-3 rounded-xl bg-[#0f1117] border border-[#2b303c]">
+              <span class="font-mono text-xs font-bold text-blue-400 block mb-1">extract_leave_id(subject, body) -> str (Line 283)</span>
+              <p class="text-[11px] text-slate-300">Extracts 10-14 digit Leave ID from subject or body text via regex.</p>
+            </div>
+
+            <div class="fn-entry p-3 rounded-xl bg-[#0f1117] border border-[#2b303c]">
+              <span class="font-mono text-xs font-bold text-blue-400 block mb-1">clean_html_body(html_content) -> str (Line 306)</span>
+              <p class="text-[11px] text-slate-300">Strips HTML tags and converts entities to plain text.</p>
+            </div>
+
+            <div class="fn-entry p-3 rounded-xl bg-[#0f1117] border border-[#2b303c]">
+              <span class="font-mono text-xs font-bold text-blue-400 block mb-1">check_mailbox_access() -> dict (Line 324)</span>
+              <p class="text-[11px] text-slate-300">Diagnostics runner: tests token, user profile, and folder health.</p>
+            </div>
+
+            <div class="fn-entry p-3 rounded-xl bg-[#0f1117] border border-[#2b303c]">
+              <span class="font-mono text-xs font-bold text-blue-400 block mb-1">process_mailbox(...) -> list (Line 394)</span>
+              <p class="text-[11px] text-slate-300">Interactive processing loop: retrieves unread emails and downloads files.</p>
+            </div>
+
+            <div class="fn-entry p-3 rounded-xl bg-[#0f1117] border border-[#2b303c]">
+              <span class="font-mono text-xs font-bold text-blue-400 block mb-1">main() (Line 469)</span>
+              <p class="text-[11px] text-slate-300">CLI entrypoint for --check, --folder, --top, --save-dir.</p>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- FILE: local/tests/ (ALL 5 TEST MODULES) -->
+        <div class="file-card bg-[#161922] border border-[#2b303c] rounded-2xl p-6 shadow-sm">
+          <div class="flex items-center justify-between border-b border-[#2b303c] pb-3 mb-4">
+            <div>
+              <span class="badge bg-purple-500/20 text-purple-400 border border-purple-500/30">Live Test Suite</span>
+              <h4 class="text-base font-bold text-white font-mono mt-1">local/tests/ (5 Modules)</h4>
+            </div>
+            <span class="text-xs text-slate-400 font-mono">5 Functions</span>
+          </div>
+          <div class="space-y-4">
+
+            <div class="fn-entry p-4 rounded-xl bg-[#0f1117] border border-[#2b303c]">
+              <span class="font-mono text-sm font-bold text-purple-400 block mb-1">run_all_tests() (local/tests/run_all_live_tests.py - Line 23)</span>
+              <p class="text-xs text-slate-300">Master test runner that runs all 4 live test cases against QC/DV environments, tracking execution time and printing a pass/fail summary report.</p>
+            </div>
+
+            <div class="fn-entry p-4 rounded-xl bg-[#0f1117] border border-[#2b303c]">
+              <span class="font-mono text-sm font-bold text-purple-400 block mb-1">test_missing_leave_id() (local/tests/test_case_1_missing_leave_id.py - Line 31)</span>
+              <p class="text-xs text-slate-300">Validates that an email missing a 10-14 digit Leave ID is rejected with a business notification and halts without pushing to SQS.</p>
+            </div>
+
+            <div class="fn-entry p-4 rounded-xl bg-[#0f1117] border border-[#2b303c]">
+              <span class="font-mono text-sm font-bold text-purple-400 block mb-1">test_email_notes_sufficient() (local/tests/test_case_2_email_notes_sufficient.py - Line 33)</span>
+              <p class="text-xs text-slate-300">Validates that email body notes containing Parts A to D are detected as sufficient, skipping Azure OCR and populating the letter.</p>
+            </div>
+
+            <div class="fn-entry p-4 rounded-xl bg-[#0f1117] border border-[#2b303c]">
+              <span class="font-mono text-sm font-bold text-purple-400 block mb-1">test_insufficient_notes_with_pdf() (local/tests/test_case_3_insufficient_notes_with_pdf.py - Line 35)</span>
+              <p class="text-xs text-slate-300">Validates that short email text triggers fallback to Azure Document Intelligence OCR on the attached PDF form.</p>
+            </div>
+
+            <div class="fn-entry p-4 rounded-xl bg-[#0f1117] border border-[#2b303c]">
+              <span class="font-mono text-sm font-bold text-purple-400 block mb-1">test_leave_id_only() (local/tests/test_case_4_leave_id_only.py - Line 33)</span>
+              <p class="text-xs text-slate-300">Validates that an email with only a Leave ID (no notes, no PDF) gracefully queries LeavePro Core API master data without crashing.</p>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="max-w-7xl mx-auto mt-12 pt-6 border-t border-[#2b303c] text-center text-xs text-slate-500">
+    LeavesPro IDP Engine Architecture & Exhaustive Code Reference • Complete 84-Function Guide
+  </footer>
+
+  <!-- SCRIPT FOR FUNCTION SEARCH FILTERING -->
+  <script>
+    const searchInput = document.getElementById('fnSearchInput');
+    const fnEntries = document.querySelectorAll('.fn-entry');
+    const fileCards = document.querySelectorAll('.file-card');
+
+    searchInput.addEventListener('input', (e) => {
+      const q = e.target.value.toLowerCase().trim();
+      fnEntries.forEach(entry => {
+        const text = entry.textContent.toLowerCase();
+        if (!q || text.includes(q)) {
+          entry.style.display = '';
+        } else {
+          entry.style.display = 'none';
+        }
+      });
+
+      fileCards.forEach(card => {
+        const visibleEntries = card.querySelectorAll('.fn-entry:not([style*="display: none"])');
+        if (visibleEntries.length === 0 && q) {
+          card.style.display = 'none';
+        } else {
+          card.style.display = '';
+        }
+      });
+    });
+  </script>
+
+</body>
+</html>

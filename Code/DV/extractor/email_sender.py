@@ -5,10 +5,12 @@ Includes robust error notification handlers for Business and Technical failures.
 """
 import base64
 import html
+import json
 import logging
 import os
 from datetime import datetime
 from pathlib import Path
+import boto3
 import requests
 import client_info
 
@@ -38,11 +40,37 @@ BUSINESS_ALERT_EMAILS = [
 _cached_token = None
 
 
+def load_mailbox_credentials():
+    """Dynamically load credentials from Secrets Manager if configured or if client secret is missing."""
+    global TENANT_ID, CLIENT_ID, CLIENT_SECRET, USER_EMAIL
+    secret_name = os.environ.get("MAILBOX_SECRET_NAME", "")
+    if secret_name or not CLIENT_SECRET:
+        target_secret = secret_name or "/secret/auto-idp/leave/pr/lp-prod-azure-app"
+        try:
+            sm = boto3.client("secretsmanager", region_name=os.environ.get("AWS_REGION", "us-east-1"))
+            res = sm.get_secret_value(SecretId=target_secret)
+            data = json.loads(res["SecretString"])
+            clean = {str(k).strip(): str(v).strip() for k, v in data.items()}
+            if clean.get("CLIENT_ID"):
+                CLIENT_ID = clean.get("CLIENT_ID")
+            if clean.get("CLIENT_SECRET"):
+                CLIENT_SECRET = clean.get("CLIENT_SECRET")
+            if clean.get("TENANT_ID"):
+                TENANT_ID = clean.get("TENANT_ID")
+            if clean.get("USER_EMAIL"):
+                USER_EMAIL = clean.get("USER_EMAIL")
+            logger.info("Loaded mailbox credentials from Secrets Manager: %s (Client ID: %s)", target_secret, CLIENT_ID)
+        except Exception as e:
+            logger.warning("Could not load credentials from secret '%s': %s", target_secret, e)
+
+
 def get_graph_token() -> str:
     """Obtain or reuse Microsoft Graph OAuth2 token."""
-    global _cached_token
+    global _cached_token, CLIENT_SECRET
     if _cached_token:
         return _cached_token
+    if not CLIENT_SECRET:
+        load_mailbox_credentials()
     url = f"https://login.microsoftonline.com/{TENANT_ID}/oauth2/v2.0/token"
     data = {
         "client_id": CLIENT_ID,
@@ -132,7 +160,7 @@ def _send_graph_message(
     if resp.status_code == 202:
         logger.info("Successfully dispatched email via Graph API (Status 202)")
         return True
-    elif resp.status_code == 403 and USER_EMAIL != "robotic.00102@alight.com":
+    elif resp.status_code == 403 and "aaf27ab5" in CLIENT_ID and USER_EMAIL != "robotic.00102@alight.com":
         fallback_url = "https://graph.microsoft.com/v1.0/users/robotic.00102@alight.com/sendMail"
         logger.warning("Sender %s returned 403 AccessDenied; attempting fallback sender robotic.00102@alight.com", USER_EMAIL)
         fallback_resp = requests.post(fallback_url, headers=headers, json=message_payload, timeout=20)
