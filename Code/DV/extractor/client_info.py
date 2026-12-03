@@ -74,10 +74,12 @@ def load_all_client_facts(txt_path: str = None) -> dict:
             url_search = re.search(r"(https?://[^\s\)\>]+)", raw_p)
             if url_search:
                 portal_url = url_search.group(1)
+            elif raw_p:
+                portal_url = raw_p
             else:
-                portal_url = "<<Not Found>>"
+                portal_url = "https://myleaveproservice.com"
         else:
-            portal_url = "<<Not Found>>"
+            portal_url = "https://myleaveproservice.com"
 
         # Determine canonical client name
         header_upper = header.upper()

@@ -41,7 +41,7 @@ _cached_token = None
 
 
 def load_mailbox_credentials():
-    """Dynamically load credentials from Secrets Manager if configured or if client secret is missing."""
+    """Load credentials from Secrets Manager if configured or if client secret is missing."""
     global TENANT_ID, CLIENT_ID, CLIENT_SECRET, USER_EMAIL
     secret_name = os.environ.get("MAILBOX_SECRET_NAME", "")
     if secret_name or not CLIENT_SECRET:
@@ -160,7 +160,7 @@ def _send_graph_message(
     if resp.status_code == 202:
         logger.info("Successfully dispatched email via Graph API (Status 202)")
         return True
-    elif resp.status_code == 403 and "aaf27ab5" in CLIENT_ID and USER_EMAIL != "robotic.00102@alight.com":
+    elif resp.status_code == 403 and USER_EMAIL != "robotic.00102@alight.com":
         fallback_url = "https://graph.microsoft.com/v1.0/users/robotic.00102@alight.com/sendMail"
         logger.warning("Sender %s returned 403 AccessDenied; attempting fallback sender robotic.00102@alight.com", USER_EMAIL)
         fallback_resp = requests.post(fallback_url, headers=headers, json=message_payload, timeout=20)
@@ -223,12 +223,16 @@ def send_clarification_result_email(
     leave_id_html = render_field_html(leave_id)
 
     if decision == "SEND_CLARIFICATION":
-        rules_html = "".join(
-            f"<li style='margin-bottom: 6px;'><b>Rule {r.get('rule_number', '')} ({r.get('rule_name', '')}):</b> "
-            f"{r.get('description', '')}<br/>"
-            f"<span style='color: #0d6efd; font-size: 13px;'><i>Clarification Question:</i> {r.get('clarification_question', '')}</span></li>"
-            for r in triggered_rules
-        )
+        formatted_items = []
+        for r in triggered_rules:
+            if isinstance(r, dict):
+                r_num = r.get("rule_number")
+                r_prefix = f"<b>Rule {r_num} ({r.get('rule_name', '')}):</b> " if r_num else f"<b>{r.get('rule_name', 'Item')}:</b> "
+                q_text = f"<br/><span style='color: #0d6efd; font-size: 13px;'><i>Clarification Question:</i> {r.get('clarification_question', '')}</span>" if r.get("clarification_question") else ""
+                formatted_items.append(f"<li style='margin-bottom: 6px;'>{r_prefix}{r.get('description', '')}{q_text}</li>")
+            elif isinstance(r, str):
+                formatted_items.append(f"<li style='margin-bottom: 6px;'>{r}</li>")
+        rules_html = "".join(formatted_items)
         content_html = f"""
         <div style="font-family: Arial, sans-serif; font-size: 14px; color: #333; line-height: 1.5;">
             <p>Hello,</p>

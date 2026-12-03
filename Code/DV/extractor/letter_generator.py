@@ -11,6 +11,7 @@ from pathlib import Path
 from docx import Document
 from docx.enum.text import WD_COLOR_INDEX
 from docx.shared import RGBColor
+from docx.shared import RGBColor, Pt
 import client_info
 
 logger = logging.getLogger(__name__)
@@ -72,7 +73,7 @@ def parse_appian_notes(text: str) -> dict:
 
     # Part A Q1: Serious Health Conditions
     m = re.search(
-        r"Part A\s*-\s*Medical Facts\s*-\s*Question 1\s*(.*?)(?=Part A\s*-\s*Medical Facts\s*-\s*Question 2|Part B|$)",
+        r"Part A\s*-\s*Medical Facts\s*-\s*Question 1\s*(.*?)(?=Part A\s*-\s*Medical Facts\s*-\s*Question 2|Part B|Part C|Part D|CCR notes|Clarification|Paperwork|$)",
         text,
         re.DOTALL | re.IGNORECASE
     )
@@ -81,7 +82,7 @@ def parse_appian_notes(text: str) -> dict:
 
     # Part A Q2: Job Duties
     m = re.search(
-        r"Part A\s*-\s*Medical Facts\s*-\s*Question 2\s*(.*?)(?=Part A\s*-\s*Medical Facts\s*-\s*Question 3|Part B|$)",
+        r"Part A\s*-\s*Medical Facts\s*-\s*Question 2\s*(.*?)(?=Part A\s*-\s*Medical Facts\s*-\s*Question 3|Part B|Part C|Part D|CCR notes|Clarification|Paperwork|$)",
         text,
         re.DOTALL | re.IGNORECASE
     )
@@ -90,7 +91,7 @@ def parse_appian_notes(text: str) -> dict:
 
     # Part A Q3: Diagnosis / Symptoms
     m = re.search(
-        r"Part A\s*-\s*Medical Facts\s*-\s*Question 3\s*(.*?)(?=Part B|Part C|$)",
+        r"Part A\s*-\s*Medical Facts\s*-\s*Question 3\s*(.*?)(?=Part B|Part C|Part D|CCR notes|Clarification|Paperwork|$)",
         text,
         re.DOTALL | re.IGNORECASE
     )
@@ -101,7 +102,7 @@ def parse_appian_notes(text: str) -> dict:
 
     # Part B: Treatment Needed / Medications / Referral
     m = re.search(
-        r"Part B\s*[\-\–]\s*Treatment Needed\s*(.*?)(?=Part C|Part D|$)",
+        r"Part B\s*[\-\–]\s*Treatment Needed\s*(.*?)(?=Part C|Part D|CCR notes|Clarification|Paperwork|$)",
         text,
         re.DOTALL | re.IGNORECASE
     )
@@ -118,7 +119,7 @@ def parse_appian_notes(text: str) -> dict:
 
     # Part C: Amount of Leave Needed (Intermittent or Continuous)
     m = re.search(
-        r"Part C\s*-\s*Amount of Leave Needed\s*(.*?)(?=Part D|Decision|$)",
+        r"Part C\s*-\s*Amount of Leave Needed\s*(.*?)(?=Part D|Decision|Clarification|Paperwork|CCR notes|$)",
         text,
         re.DOTALL | re.IGNORECASE
     )
@@ -132,7 +133,7 @@ def parse_appian_notes(text: str) -> dict:
 
     # Part D: Provider Signature
     m = re.search(
-        r"Part D\s*-\s*Provider Signature\s*(.*?)(?=Decision|$)",
+        r"Part D\s*-\s*(?:Health Care\s*)?Provider\s*Signature\s*(.*?)(?=Decision|Clarification|Paperwork|CCR notes|$)",
         text,
         re.DOTALL | re.IGNORECASE
     )
@@ -290,14 +291,78 @@ def populate_table_provider_notes(table, notes: dict, assessment: dict):
             _set_cell_text(c1, note_val, highlight_color=WD_COLOR_INDEX.BRIGHT_GREEN)
 
 
+def _update_cell(cell, text: str, bold: bool = False, highlight=None, font_size_pt: int = 10):
+    """Set text on cell, preserving cell properties while ensuring font size and highlight."""
+    cell.text = text
+    for p in cell.paragraphs:
+        for r in p.runs:
+            r.font.size = Pt(font_size_pt)
+            if bold:
+                r.font.bold = True
+            if highlight:
+                r.font.highlight_color = highlight
+
+
+def populate_table_with_pruning(table, clarifications: list):
+    """
+    Populate Table 0 dynamically with only the deficient items and prune non-deficient rows.
+    Preserves exact XML borders, cell shading, and column widths by modifying template rows in-place.
+    """
+    if not clarifications:
+        return
+
+    # Check if we can perform in-place pruning using template row indices
+    can_use_inplace = len(table.rows) >= 23 and all(it.get("template_row_idx") for it in clarifications)
+
+    if can_use_inplace:
+        keep_rows = {0}  # Row 0 is the table header
+        for item in clarifications:
+            sec_idx = item.get("section_idx", 1)
+            row_idx = item.get("template_row_idx")
+            keep_rows.add(sec_idx)
+            keep_rows.add(row_idx)
+
+            row = table.rows[row_idx]
+            _update_cell(row.cells[0], item.get("what_needs_attention", ""), highlight=WD_COLOR_INDEX.BRIGHT_GREEN)
+            _update_cell(row.cells[1], item.get("provider_notes", ""), highlight=WD_COLOR_INDEX.BRIGHT_GREEN)
+            if item.get("find_it_on_form"):
+                _update_cell(row.cells[2], item.get("find_it_on_form", ""))
+
+        # Remove unneeded rows from bottom to top to preserve indices
+        for i in range(len(table.rows) - 1, 0, -1):
+            if i not in keep_rows:
+                table._tbl.remove(table.rows[i]._tr)
+    else:
+        # Fallback to rebuilding if template rows do not match standard 23 rows
+        for r in list(table.rows)[1:]:
+            table._tbl.remove(r._tr)
+
+        curr_sec = None
+        for item in clarifications:
+            sec = (item.get("section") or "PART C: AMOUNT OF LEAVE NEEDED").upper().strip()
+            sec_ref = item.get("section_form_ref", "")
+            if sec != curr_sec:
+                curr_sec = sec
+                sec_row = table.add_row()
+                _update_cell(sec_row.cells[0], sec, bold=True)
+                if sec_ref and len(sec_row.cells) > 2:
+                    _update_cell(sec_row.cells[2], sec_ref)
+
+            row = table.add_row()
+            _update_cell(row.cells[0], item.get("what_needs_attention", ""), highlight=WD_COLOR_INDEX.BRIGHT_GREEN)
+            _update_cell(row.cells[1], item.get("provider_notes", ""), highlight=WD_COLOR_INDEX.BRIGHT_GREEN)
+            _update_cell(row.cells[2], item.get("find_it_on_form", ""))
+
+
 def fill_clarification_letter(
     leave_id: str,
     assessment: dict,
     leave_config: dict,
     output_path: str,
-    as_of_date: datetime = None
+    as_of_date: datetime = None,
+    clarification_data: dict = None
 ) -> str:
-    """Fill Clarification Letter template with employee details, green highlights, and preserved 23-row table."""
+    """Fill Clarification Letter template with employee details, green highlights, and pruned deficient table rows."""
     if not os.path.exists(TEMPLATE_PATH):
         raise FileNotFoundError(f"Clarification Letter Template not found at {TEMPLATE_PATH}")
 
@@ -309,17 +374,33 @@ def fill_clarification_letter(
     tenant = leave_config.get("leave_metadata", {}).get("tenant") or ""
 
     # Load client info directly from client_details.txt
-    c_info = client_info.get_client_info(tenant)
+    org_key = emp.get("employer_name") or tenant
+    c_info = client_info.get_client_info(org_key)
     client_name = c_info.get("display_name") or emp.get("employer_name") or tenant or "Alight Leave Solutions"
-    client_phone = c_info.get("phone", "+1.855.500.3701")
-    fax_number = c_info.get("fax", "+1.720.305.0030")
-    portal_url = c_info.get("portal_url", "https://myleaveproservice.com")
-    mailing_address = c_info.get("mailing_address", "P.O Box 299093 Lewisville, TX 75029-9093")
+    client_phone = c_info.get("phone") or "844-391-6675"
+    if client_phone.startswith("+1.") or client_phone.startswith("+1-"):
+        client_phone = client_phone[3:]
+    client_phone = client_phone.replace(".", "-")
+    fax_number = c_info.get("fax") or "518-880-6906"
+    if fax_number.startswith("+1.") or fax_number.startswith("+1-"):
+        fax_number = fax_number[3:]
+    fax_number = fax_number.replace(".", "-")
+    portal_url = c_info.get("portal_url") or "https://myleaveproservice.com"
+    mailing_address = c_info.get("mailing_address") or "P.O Box 299093 Lewisville, TX 75029-9093"
 
     today = as_of_date or datetime.now()
     today_str = today.strftime("%B %d, %Y")
     due_date = (today + timedelta(days=10)).strftime("%B %d, %Y")
     submission_date = (today + timedelta(days=9)).strftime("%B %d, %Y")
+
+    # Use explicit due dates from clarification_data if present
+    if clarification_data:
+        p_due = clarification_data.get("paperwork_due_date")
+        d_due = clarification_data.get("determination_due_date")
+        if p_due:
+            submission_date = p_due
+        if d_due:
+            due_date = d_due
 
     city_state_zip = ", ".join(filter(None, [address.get("city"), address.get("state")]))
     if address.get("zip"):
@@ -362,12 +443,15 @@ def fill_clarification_letter(
     replacements[" Program"] = ""
     replacements[" name]"] = ""
 
-    # Replace top date August 13, 2026 at the run level to preserve original runs
-    for p in doc.paragraphs:
-        if "August 13, 2026" in p.text:
+    # Replace top date (e.g. August 13, 2026 or July 27, 2026) at the run level
+    date_regex = re.compile(r"(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2},\s+\d{4}")
+    for p in doc.paragraphs[:5]:
+        m = date_regex.search(p.text)
+        if m:
+            target_date_str = m.group(0)
             for r in p.runs:
-                if "August 13, 2026" in r.text:
-                    r.text = r.text.replace("August 13, 2026", today_str)
+                if target_date_str in r.text:
+                    r.text = r.text.replace(target_date_str, today_str)
 
     def process_runs(runs, para_text=""):
         for run in runs:
@@ -387,6 +471,8 @@ def fill_clarification_letter(
             key = raw if raw in replacements else raw.strip()
             if key in replacements:
                 val = replacements[key]
+                if val is None:
+                    val = ""
                 run.text = val
                 if val == "<<Not Found>>":
                     run.font.color.rgb = RGBColor(220, 38, 38)
@@ -415,11 +501,16 @@ def fill_clarification_letter(
                 for para in cell.paragraphs:
                     process_runs(para.runs, para_text=para.text)
 
-    # Table 0: Populate provider notes across rows and highlight deficient rows in green without deleting any rows
+    # Table 0: Populate provider notes across rows and highlight deficient rows in green with pruning
     if doc.tables:
         table = doc.tables[0]
-        notes = extract_all_provider_notes(leave_config)
-        populate_table_provider_notes(table, notes, assessment)
+        clarifications = clarification_data.get("clarifications", []) if clarification_data else []
+        if clarifications:
+            logger.info(f"Populating Table 0 with {len(clarifications)} pruned clarification items...")
+            populate_table_with_pruning(table, clarifications)
+        else:
+            notes = extract_all_provider_notes(leave_config)
+            populate_table_provider_notes(table, notes, assessment)
 
     doc.save(output_path)
     logger.info(f"Clarification Letter populated and saved to {output_path} ({os.path.getsize(output_path):,} bytes)")

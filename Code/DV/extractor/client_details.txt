@@ -11,8 +11,7 @@ Alight Fax: 518-880-6906
 Alight Email: BrownUniversityHealth@Alight.com
 Alight Mailing Address: P.O Box 299093 Lewisville, TX 75029-9093
 For overnight requests send to DEPT 00058 2671 Edmonds Ln STE 200 Lewisville TX 75067
-Self Service Portal: Employee must log into Workday
-Select My Leaves Widget which will take them to the LeavePro site
+Self Service Portal: Employee must log into Workday then Select My Leaves Widget which will take them to the LeavePro site
 Language Line: Inform the employee they will be on hold while you conference the interpreter
 Click on the “Hold” Icon
 Click on the “Consult” Icon

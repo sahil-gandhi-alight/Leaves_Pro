@@ -9,7 +9,7 @@ import boto3
 
 logger = logging.getLogger(__name__)
 
-BEDROCK_MODEL_ID = os.environ.get("BEDROCK_MODEL_ID", "us.anthropic.claude-sonnet-4-5-20250929-v1:0")
+BEDROCK_MODEL_ID = os.environ.get("BEDROCK_MODEL_ID", "us.amazon.nova-2-lite-v1:0")
 
 EXTRACTION_SYSTEM_PROMPT = """You are an expert medical document analyst specialized in evaluating healthcare provider certifications for employee leave requests (FMLA, short-term disability, ADA accommodations).
 Extract all clinical and administrative details from the OCR text into clean JSON format.
@@ -143,39 +143,120 @@ JSON response schema:
 Return ONLY valid JSON.
 """
 
-def call_bedrock(system_prompt: str, user_prompt: str) -> str:
-    region = os.environ.get("AWS_REGION", "us-east-1")
-    body = {
-        "anthropic_version": "bedrock-2023-05-31",
-        "max_tokens": 4096,
-        "temperature": 0.0,
-        "system": system_prompt,
-        "messages": [{"role": "user", "content": user_prompt}]
+NOVA_MODEL_ID = os.environ.get("NOVA_MODEL_ID", "us.amazon.nova-2-lite-v1:0")
+
+CLARIFICATION_TABLE_SYSTEM_PROMPT = """You are an expert leave management assistant for LeavePro.
+Analyze the claim notes and determination to generate the clarification letter table.
+
+IMPORTANT INSTRUCTIONS:
+1. ONLY return rows for items where clarification is explicitly needed (e.g. from 'Clarification is needed for:' or CCR Notes).
+2. If a part is marked 'Completed' (e.g. 'Part A: Completed', 'Part B: Completed', 'Part C: Completed', 'Part D: Completed'), do NOT include ANY rows for that part. Those sections must be completely PRUNED.
+3. For each clarification item, specify:
+   - section: The section header in uppercase (e.g. "PART A: MEDICAL FACTS", "PART C: AMOUNT OF LEAVE NEEDED", "PART D: HEALTH CARE PROVIDER SIGNATURE")
+   - what_needs_attention: The clear question or description of the deficiency
+   - provider_notes: The exact explanatory note to the healthcare provider explaining the discrepancy or missing information
+   - find_it_on_form: The form question reference (e.g. "Question 1", "Question 3a, 3b", "Part D - Health Care Provider Signature")
+4. Extract paperwork_due_date and determination_due_date (formatted as MM/DD/YYYY).
+
+Return strictly valid JSON with this schema:
+{
+  "paperwork_due_date": "MM/DD/YYYY",
+  "determination_due_date": "MM/DD/YYYY",
+  "clarifications": [
+    {
+      "section": "...",
+      "what_needs_attention": "...",
+      "provider_notes": "...",
+      "find_it_on_form": "..."
     }
+  ]
+}
+"""
+
+
+def call_bedrock(system_prompt: str, user_prompt: str, model_id: str = None) -> str:
+    region = os.environ.get("AWS_REGION", "us-east-1")
+    target_model = model_id or BEDROCK_MODEL_ID
+
+    if "nova" in target_model.lower():
+        body = {
+            "system": [{"text": system_prompt}],
+            "messages": [{"role": "user", "content": [{"text": user_prompt}]}],
+            "inferenceConfig": {"temperature": 0.0, "max_new_tokens": 4096}
+        }
+    else:
+        body = {
+            "anthropic_version": "bedrock-2023-05-31",
+            "max_tokens": 4096,
+            "temperature": 0.0,
+            "system": system_prompt,
+            "messages": [{"role": "user", "content": user_prompt}]
+        }
+
     try:
         bedrock = boto3.client("bedrock-runtime", region_name=region)
         resp = bedrock.invoke_model(
-            modelId=BEDROCK_MODEL_ID,
+            modelId=target_model,
             body=json.dumps(body)
         )
     except Exception:
-        sess = boto3.Session(profile_name="SG-alight-dv-itops", region_name=region)
+        sess = None
+        for prof in ["SG-alight-pr-dev", "SG-alight-dv-itops"]:
+            try:
+                sess = boto3.Session(profile_name=prof, region_name=region)
+                break
+            except Exception:
+                continue
+        if sess is None:
+            sess = boto3.Session(region_name=region)
         bedrock = sess.client("bedrock-runtime")
         resp = bedrock.invoke_model(
-            modelId=BEDROCK_MODEL_ID,
+            modelId=target_model,
             body=json.dumps(body)
         )
+
     res_json = json.loads(resp["body"].read().decode("utf-8"))
-    raw_text = res_json["content"][0]["text"].strip()
-    # Strip ```json ... ``` markdown fences if present
+    if "nova" in target_model.lower():
+        raw_text = res_json["output"]["message"]["content"][0]["text"].strip()
+    else:
+        raw_text = res_json["content"][0]["text"].strip()
+
+    # Extract valid JSON object
+    m = re.search(r"\{[\s\S]*\}", raw_text)
+    if m:
+        return m.group(0).strip()
     cleaned = re.sub(r"^```(?:json)?\s*", "", raw_text, flags=re.MULTILINE)
     cleaned = re.sub(r"\s*```$", "", cleaned, flags=re.MULTILINE)
     return cleaned.strip()
+
+
+def extract_clarification_with_nova(claim_notes_text: str) -> dict:
+    """Use Amazon Nova Lite to extract table clarification items and due dates with 100% pruning."""
+    if not claim_notes_text or len(claim_notes_text.strip()) < 20:
+        return {"clarifications": [], "paperwork_due_date": "", "determination_due_date": ""}
+
+    logger.info("Extracting clarification table items using Amazon Nova Lite (amazon.nova-lite-v1:0)...")
+    prompt = f"Claim Notes:\n{claim_notes_text}"
+    try:
+        raw_out = call_bedrock(CLARIFICATION_TABLE_SYSTEM_PROMPT, prompt, model_id=NOVA_MODEL_ID)
+        parsed = json.loads(raw_out)
+        logger.info(
+            "Nova Lite extracted %d clarification items (Paperwork Due: %s, Determination Due: %s)",
+            len(parsed.get("clarifications", [])),
+            parsed.get("paperwork_due_date"),
+            parsed.get("determination_due_date")
+        )
+        return parsed
+    except Exception as e:
+        logger.warning(f"Nova Lite clarification extraction failed ({e}). Returning empty clarifications.")
+        return {"clarifications": [], "paperwork_due_date": "", "determination_due_date": ""}
+
 
 def analyze_medical_form(form_text: str) -> dict:
     prompt = f"Analyze this OCR text of a medical certification form:\n\n{form_text}"
     out = call_bedrock(EXTRACTION_SYSTEM_PROMPT, prompt)
     return json.loads(out)
+
 
 def assess_clarification_needed(extracted_form: dict, leave_config_summary: str) -> dict:
     prompt = f"Leave Request Parameters & Expectations:\n{leave_config_summary}\n\nExtracted Form Details:\n{json.dumps(extracted_form, indent=2)}"
