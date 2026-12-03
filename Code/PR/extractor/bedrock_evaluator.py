@@ -9,7 +9,7 @@ import boto3
 
 logger = logging.getLogger(__name__)
 
-BEDROCK_MODEL_ID = os.environ.get("BEDROCK_MODEL_ID", "us.anthropic.claude-sonnet-4-5-20250929-v1:0")
+BEDROCK_MODEL_ID = os.environ.get("BEDROCK_MODEL_ID", "us.amazon.nova-2-lite-v1:0")
 
 EXTRACTION_SYSTEM_PROMPT = """You are an expert medical document analyst specialized in evaluating healthcare provider certifications for employee leave requests (FMLA, short-term disability, ADA accommodations).
 Extract all clinical and administrative details from the OCR text into clean JSON format.
@@ -143,7 +143,7 @@ JSON response schema:
 Return ONLY valid JSON.
 """
 
-NOVA_MODEL_ID = os.environ.get("NOVA_MODEL_ID", "amazon.nova-lite-v1:0")
+NOVA_MODEL_ID = os.environ.get("NOVA_MODEL_ID", "us.amazon.nova-2-lite-v1:0")
 
 CLARIFICATION_TABLE_SYSTEM_PROMPT = """You are an expert leave management assistant for LeavePro.
 Analyze the claim notes and determination to generate the clarification letter table.
@@ -182,7 +182,7 @@ def call_bedrock(system_prompt: str, user_prompt: str, model_id: str = None) -> 
         body = {
             "system": [{"text": system_prompt}],
             "messages": [{"role": "user", "content": [{"text": user_prompt}]}],
-            "inferenceConfig": {"temperature": 0.0, "max_new_tokens": 1024}
+            "inferenceConfig": {"temperature": 0.0, "max_new_tokens": 4096}
         }
     else:
         body = {
@@ -221,7 +221,10 @@ def call_bedrock(system_prompt: str, user_prompt: str, model_id: str = None) -> 
     else:
         raw_text = res_json["content"][0]["text"].strip()
 
-    # Strip ```json ... ``` markdown fences if present
+    # Extract valid JSON object
+    m = re.search(r"\{[\s\S]*\}", raw_text)
+    if m:
+        return m.group(0).strip()
     cleaned = re.sub(r"^```(?:json)?\s*", "", raw_text, flags=re.MULTILINE)
     cleaned = re.sub(r"\s*```$", "", cleaned, flags=re.MULTILINE)
     return cleaned.strip()

@@ -318,7 +318,7 @@ KNOWN_ITEM_TRIGGERS = [
 def _parse_date_string(date_str: str) -> Optional[datetime]:
     """Parse various date formats into datetime object."""
     date_str = date_str.strip().rstrip('.')
-    for fmt in ("%m/%d/%Y", "%m-%d-%Y", "%B %d, %Y", "%b %d, %Y", "%Y-%m-%d"):
+    for fmt in ("%m/%d/%Y", "%m-%d-%Y", "%m/%d/%y", "%B %d, %Y", "%b %d, %Y", "%Y-%m-%d"):
         try:
             return datetime.strptime(date_str, fmt)
         except ValueError:
@@ -341,8 +341,10 @@ def extract_due_dates(raw_text: str) -> Tuple[Optional[str], Optional[str]]:
     d_due_str = None
 
     # Paperwork due date (e.g. Paperwork due date is: 10/26/2026, resubmit it by 10/26/2026)
+    # capture the date token itself (not the rest of the line) so flattened / single-line notes still parse
     m_p = re.search(
-        r"(?:Paperwork\s+due\s+date\s+is:?|resubmit\s+it\s+by:?|submit\s+it\s+by:?|due\s+date\s*[:=-])\s*([^\n\r]+)",
+        r"(?:Paperwork\s+due\s+date\s*(?:is)?\s*[:=-]?|resubmit\s+it\s+by:?|submit\s+it\s+by:?|due\s+date\s*[:=-])\s*"
+        r"([A-Za-z]+\s+\d{1,2},?\s+\d{4}|\d{1,2}[/-]\d{1,2}[/-]\d{2,4})",
         raw_text,
         re.I
     )
@@ -354,7 +356,7 @@ def extract_due_dates(raw_text: str) -> Tuple[Optional[str], Optional[str]]:
 
     # Explicit determination due date if present (e.g. DUE October 27, 2026 or Determination due date is: 10/27/2026)
     m_d = re.search(
-        r"(?:Determination\s+due\s+date\s+is:?|DUE\s+)\s*([A-Za-z]+\s+\d{1,2},?\s+\d{4}|\d{1,2}/\d{1,2}/\d{4})",
+        r"(?:Determination\s+due\s+date\s*(?:is)?\s*[:=-]?|DUE\s+)\s*([A-Za-z]+\s+\d{1,2},?\s+\d{4}|\d{1,2}/\d{1,2}/\d{4})",
         raw_text,
         re.I
     )
@@ -366,22 +368,150 @@ def extract_due_dates(raw_text: str) -> Tuple[Optional[str], Optional[str]]:
     return p_due_str, d_due_str
 
 
+_DATE = r"\d{1,2}/\d{1,2}/\d{2,4}"
+_DECISION_END = r"(?=Paperwork\s+due\s+date|Determination\s+due\s+date|Next\s+Step\s+CCR|$)"
+
+DATE_MISMATCH_QUESTION = (
+    "The dates Employee requested are different than the dates certified by the health care provider. Can you clarify?"
+)
+CHIROPRACTOR_WHAT_NEEDS = (
+    "Forms were signed and completed by a DC (chiropractor). A DC Title is not a qualifying health care provider "
+    "under FMLA. Please have a FMLA qualifying health care provider complete the Certification of Health Care "
+    "Provider form in its entirety."
+)
+CHIROPRACTOR_PROVIDER_NOTES = (
+    "Please confirm the name under which you are licensed to practice chiropractic care: ___________________\n"
+    "Please confirm the name under which you are licensed to practice chiropractic care: ___________________\n"
+    "Please confirm the medical facts that support that you found and are treating this employee for subluxation "
+    "of the spine ________________________\n"
+    "Please confirm treatment dates that manual manipulations/adjustments of the spine were made on this employee "
+    "within the last six months:\n"
+    "Has this employee had an X-ray of the back taken which you have used in conjunction with subluxation of the "
+    "spine? Circle One: Yes or No\n"
+    "If yes, please provide most recent date of X-Ray ________________________\n"
+    "By signing below, I certify that the information provided above is true and correct.\n"
+    "Provider Printed Name: __________________________\n"
+    "Provider Signature: _______________________________________  Date: __________________"
+)
+
+
+def _isolate_ccr_body(raw_text: str) -> Tuple[str, str]:
+    """
+    Return (body, kind) where kind is 'ccr' (CCR notes:), 'clarification' (Clarification is needed for:),
+    'decision' (free-text Decision: block) or 'none' when the text has no clarification section at all.
+    """
+    m_ccr = re.search(r"CCR\s*notes\s*:\s*([\s\S]+)", raw_text, re.I)
+    if m_ccr:
+        return m_ccr.group(1).strip(), "ccr"
+    m_clar = re.search(r"Clarification\s+is\s+needed\s+for(?:\s+the\s+following)?\s*:\s*([\s\S]+)", raw_text, re.I)
+    if m_clar:
+        return m_clar.group(1).strip(), "clarification"
+    # CMs also write the decision without the "Decision:" label: "Clarification needed for different ..."
+    m_dec = re.search(r"(?:\bDecision\s*:|\bClarification\s+needed\s+for)\s*([\s\S]*?)" + _DECISION_END, raw_text, re.I)
+    if m_dec and m_dec.group(1).strip():
+        return m_dec.group(1).strip(), "decision"
+    return "", "none"
+
+
+def _decision_items(decision_text: str) -> List[Dict[str, Any]]:
+    """
+    Build table rows from a free-text CM 'Decision:' block, e.g.
+    'Clarification needed for different dates as EE is requesting intermittent leave from A - B. However,
+     provider is supporting intermittent ... from C - D and Part D as provider is a Chiropractor.'
+    """
+    text = re.sub(r"\s+", " ", decision_text or "").strip()
+    items: List[Dict[str, Any]] = []
+
+    if re.search(r"different\s+dates|dates?\s+(?:do\s+not|don't)\s+match", text, re.I):
+        req = re.search(
+            r"request(?:ing|ed)\s+(?:an?\s+)?(?P<kind>[A-Za-z/ ]*?leave)\s+(?:from|for\s+the\s+dates)\s+"
+            r"(?P<a>" + _DATE + r")\s*(?:-|to|through)\s*(?P<b>" + _DATE + r")", text, re.I)
+        sup = re.search(
+            r"support(?:ing|s|ed)\s+(?P<what>[A-Za-z/ ,]*?)\s*(?:dates\s+)?from\s+"
+            r"(?P<a>" + _DATE + r")\s*(?:-|to|through)\s*(?P<b>" + _DATE + r")", text, re.I)
+        if req and sup:
+            kind = req.group("kind").strip()
+            what = sup.group("what").strip().rstrip(",") or "the dates"
+            notes = (
+                f"Please confirm or adjust the leave dates. As Employee have requested "
+                f"{('an ' + kind.lower()) if kind.lower().startswith('intermittent') else kind.lower()} "
+                f"for the dates {req.group('a')} - {req.group('b')}. However, the provider is supporting "
+                f"{what} from {sup.group('a')} - {sup.group('b')}."
+            )
+            form_ref = "Question 1a" if "continuous" in kind.lower() else "Question 3a(i), 3b(i)"
+        else:
+            # could not read both date ranges: keep the CM's own sentence rather than inventing one
+            first = re.split(r"(?<=[a-z0-9])\.\s+(?=[A-Z])", text)
+            notes = "Please confirm or adjust the leave dates. " + " ".join(
+                s for s in first if re.search(_DATE, s)
+            ).strip()
+            form_ref = "Question 3a(i), 3b(i)"
+        items.append({
+            "template_row_idx": 15,
+            "section": "PART C: AMOUNT OF LEAVE NEEDED",
+            "section_idx": 13,
+            "section_form_ref": "page 4",
+            "what_needs_attention": DATE_MISMATCH_QUESTION,
+            "provider_notes": notes,
+            "find_it_on_form": form_ref,
+        })
+
+    if re.search(r"different\s+leave\s+types?", text, re.I):
+        rng = r"(" + _DATE + r")\s*(?:-|to|through)\s*(" + _DATE + r")"
+        req = re.search(r"request(?:ing|ed)\s+(continuous|intermittent|reduced(?:\s+schedule)?)\s+leave\s+from\s+" + rng, text, re.I)
+        sup = re.findall(
+            r"(continuous|intermittent|reduced(?:\s+schedule)?)\s+leave(\s+for\s+incapacity)?\s+from\s+" + rng,
+            re.split(r"\.\s+(?=[A-Z])", text[text.lower().find("supporting"):])[0] if "supporting" in text.lower() else "", re.I)
+        if req and sup:
+            kinds = list(dict.fromkeys(s[0].lower() for s in sup))
+            names = [kinds[0].capitalize()] + kinds[1:]
+            what = (f"The health care provider certified you for {'both ' if len(kinds) > 1 else ''}"
+                    f"{' and '.join(names)} leave, but you requested {req.group(1).lower()}.")
+            sup_desc = " and ".join(f"{s[0].lower()} leave{s[1].lower()} from {s[2]} - {s[3]}" for s in sup)
+            notes = (f"Employee have requested {req.group(1).lower()} leave for dates {req.group(2)} - {req.group(3)}; "
+                     f"however, the health care provider is supporting {'both ' if len(sup) > 1 else ''}{sup_desc}. "
+                     f"Please have your provider review and indicate the leave type they are supporting.")
+            refs = list(dict.fromkeys("1a" if k == "continuous" else "3a (i)(ii),3b(i),(ii)" for k in kinds))
+            form_ref = "Question " + ", ".join(refs)
+        else:
+            # could not read the date ranges: keep the CM's own sentence rather than inventing one
+            what = "The health care provider certified you for a different leave type than you requested."
+            notes = text + " Please have your provider review and indicate the leave type they are supporting."
+            form_ref = "Question 1, 3"
+        items.append({
+            "template_row_idx": 16,
+            "section": "PART C: AMOUNT OF LEAVE NEEDED",
+            "section_idx": 13,
+            "section_form_ref": "page 4",
+            "what_needs_attention": what,
+            "provider_notes": notes,
+            "find_it_on_form": form_ref,
+        })
+
+    if re.search(r"chiropract|\bDC\b", text, re.I):
+        items.append({
+            "template_row_idx": 22,
+            "section": "PART D: HEALTH CARE PROVIDER SIGNATURE",
+            "section_idx": 20,
+            "section_form_ref": "page 4",
+            "what_needs_attention": CHIROPRACTOR_WHAT_NEEDS,
+            "provider_notes": CHIROPRACTOR_PROVIDER_NOTES,
+            "find_it_on_form": "",  # base letter leaves this cell blank
+        })
+    return items
+
+
 def extract_ccr_paragraphs(raw_text: str) -> List[str]:
     """
     Extract the CCR notes section and segment into discrete deficiency items.
     Strips internal CM closing notes and boilerplate lines.
+    Returns [] when the text has no clarification section (no 'CCR notes:', 'Clarification is needed for:'
+    or 'Decision:'), instead of treating the whole note as a deficiency.
     """
-    # 1. Isolate text after CCR notes: or Clarification is needed for:
-    ccr_body = ""
-    m_ccr = re.search(r"CCR\s*notes\s*:\s*([\s\S]+)", raw_text, re.I)
-    if m_ccr:
-        ccr_body = m_ccr.group(1).strip()
-    else:
-        m_clar = re.search(r"Clarification\s+is\s+needed\s+for(?:\s+the\s+following)?\s*:\s*([\s\S]+)", raw_text, re.I)
-        if m_clar:
-            ccr_body = m_clar.group(1).strip()
-        else:
-            ccr_body = raw_text.strip()
+    # 1. Isolate text after CCR notes: / Clarification is needed for: / Decision:
+    ccr_body, kind = _isolate_ccr_body(raw_text)
+    if kind in ("none", "decision"):
+        return []
 
     # Normalize newlines
     ccr_body = ccr_body.replace("\r\n", "\n")
@@ -499,18 +629,20 @@ def parse_ccr_data(raw_text: str) -> Dict[str, Any]:
         return {"paperwork_due_date": None, "determination_due_date": None, "clarifications": []}
 
     p_due, d_due = extract_due_dates(raw_text)
-    paragraphs = extract_ccr_paragraphs(raw_text)
+    body, kind = _isolate_ccr_body(raw_text)
+
+    if kind == "decision":
+        candidates = _decision_items(body)
+    else:
+        candidates = [m for m in (match_item_to_catalog(p) for p in extract_ccr_paragraphs(raw_text)) if m]
 
     clarifications: List[Dict[str, Any]] = []
     seen_rows = set()
-
-    for p in paragraphs:
-        matched = match_item_to_catalog(p)
-        if matched:
-            row_idx = matched["template_row_idx"]
-            if row_idx not in seen_rows:
-                seen_rows.add(row_idx)
-                clarifications.append(matched)
+    for matched in candidates:
+        row_idx = matched["template_row_idx"]
+        if row_idx not in seen_rows:
+            seen_rows.add(row_idx)
+            clarifications.append(matched)
 
     # Sort clarifications by canonical template row index
     clarifications.sort(key=lambda x: x["template_row_idx"])

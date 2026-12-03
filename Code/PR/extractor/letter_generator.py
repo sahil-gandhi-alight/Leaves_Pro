@@ -73,7 +73,7 @@ def parse_appian_notes(text: str) -> dict:
 
     # Part A Q1: Serious Health Conditions
     m = re.search(
-        r"Part A\s*-\s*Medical Facts\s*-\s*Question 1\s*(.*?)(?=Part A\s*-\s*Medical Facts\s*-\s*Question 2|Part B|Part C|Part D|CCR notes|Clarification|Paperwork|$)",
+        r"Part A\s*-\s*Medical Facts\s*-\s*Question 1\s*(.*?)(?=Part A\s*-\s*Medical Facts\s*-\s*Question\s*[2-9]|Part B|Part C|Part D|CCR notes|Clarification|Paperwork|$)",
         text,
         re.DOTALL | re.IGNORECASE
     )
@@ -125,10 +125,16 @@ def parse_appian_notes(text: str) -> dict:
     )
     if m:
         ct = m.group(1).strip()
-        notes["part_c_intermittent_details"] = ct
-        if "continuous" in ct.lower():
+        has_cont = "continuous" in ct.lower()
+        has_interm = "intermittent" in ct.lower()
+        if has_cont and not has_interm:
+            # continuous dates belong under the "requesting continuous leave" row, not the intermittent row
+            notes["part_c_continuous_dates"] = ct
+        else:
+            notes["part_c_intermittent_details"] = ct
+        if has_cont:
             notes["part_c_leave_type"] = "Continuous Leave"
-        elif "intermittent" in ct.lower():
+        elif has_interm:
             notes["part_c_leave_type"] = "Intermittent Leave"
 
     # Part D: Provider Signature
@@ -245,6 +251,7 @@ def populate_table_provider_notes(table, notes: dict, assessment: dict):
             if m:
                 rule_questions[int(m.group(1))] = r
 
+    filled_rows = set()
     for ri in range(1, len(table.rows)):
         c0 = table.rows[ri].cells[0]
         c1 = table.rows[ri].cells[1]
@@ -281,6 +288,7 @@ def populate_table_provider_notes(table, notes: dict, assessment: dict):
             # Format Col 1: Provider note (if available) + Clarification Needed
             full_col1_text = f"{note_val}\n\n[Clarification Needed]: {matched_q}" if note_val else matched_q
             _set_cell_text(c1, full_col1_text, highlight_color=WD_COLOR_INDEX.BRIGHT_GREEN)
+            filled_rows.add(ri)
         elif note_val:
             # Populated provider note (e.g. Part A, Part B, Part C, Part D):
             # Highlight Col 0 in green
@@ -289,6 +297,33 @@ def populate_table_provider_notes(table, notes: dict, assessment: dict):
                     cr.font.highlight_color = WD_COLOR_INDEX.BRIGHT_GREEN
             # Replace boilerplate instruction with provider note and highlight in green
             _set_cell_text(c1, note_val, highlight_color=WD_COLOR_INDEX.BRIGHT_GREEN)
+            filled_rows.add(ri)
+
+    _prune_unfilled_rows(table, filled_rows)
+
+
+def _prune_unfilled_rows(table, filled_rows: set):
+    """
+    Keep only the header row, the rows that received data, and the section header rows that still have a
+    kept row beneath them. If nothing was filled the template is left intact rather than emptied.
+    """
+    if not filled_rows:
+        logger.info("No table rows received provider data; leaving the full template table in place.")
+        return
+
+    rows = list(table.rows)
+    keep = {0} | set(filled_rows)
+    section_idx = None
+    for ri in range(1, len(rows)):
+        if any(sh in rows[ri].cells[0].text.lower().strip() for sh in SECTION_HEADERS):
+            section_idx = ri
+        elif ri in filled_rows and section_idx is not None:
+            keep.add(section_idx)
+
+    for ri in range(len(rows) - 1, 0, -1):
+        if ri not in keep:
+            table._tbl.remove(rows[ri]._tr)
+    logger.info(f"Pruned table to {len(keep)} rows (header + {len(filled_rows)} filled + section headers).")
 
 
 def _update_cell(cell, text: str, bold: bool = False, highlight=None, font_size_pt: int = 10):
@@ -325,8 +360,8 @@ def populate_table_with_pruning(table, clarifications: list):
             row = table.rows[row_idx]
             _update_cell(row.cells[0], item.get("what_needs_attention", ""), highlight=WD_COLOR_INDEX.BRIGHT_GREEN)
             _update_cell(row.cells[1], item.get("provider_notes", ""), highlight=WD_COLOR_INDEX.BRIGHT_GREEN)
-            if item.get("find_it_on_form"):
-                _update_cell(row.cells[2], item.get("find_it_on_form", ""))
+            if "find_it_on_form" in item:  # an explicit "" clears the template's default reference
+                _update_cell(row.cells[2], item.get("find_it_on_form") or "")
 
         # Remove unneeded rows from bottom to top to preserve indices
         for i in range(len(table.rows) - 1, 0, -1):
@@ -445,7 +480,7 @@ def fill_clarification_letter(
 
     # Replace top date (e.g. August 13, 2026 or July 27, 2026) at the run level
     date_regex = re.compile(r"(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2},\s+\d{4}")
-    for p in doc.paragraphs[:5]:
+    for p in doc.paragraphs[:20]:  # the date sits below the mailing cover page and logo
         m = date_regex.search(p.text)
         if m:
             target_date_str = m.group(0)
@@ -490,9 +525,18 @@ def fill_clarification_letter(
             p_element = para._element
             p_element.getparent().remove(p_element)
 
+    # The template starts with a mailing cover page (Alight return address + employee address); its address
+    # line 2 is the first such placeholder in the document. Remove it when the employee has no line 2.
+    cover_line2 = None
+    if not address.get("line2"):
+        cover_line2 = next((p for p in doc.paragraphs if p.text.strip() == "Employee Address Line 2"), None)
+
     # Process body paragraphs
     for para in doc.paragraphs:
         process_runs(para.runs, para_text=para.text)
+
+    if cover_line2 is not None:
+        cover_line2._element.getparent().remove(cover_line2._element)
 
     # Process table cells for yellow placeholders
     for table in doc.tables:

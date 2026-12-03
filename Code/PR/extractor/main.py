@@ -315,10 +315,11 @@ def process_single_leave_record(record_data: dict) -> dict:
 
     # 4.5 Extract Table Clarifications using CCR Parser (Dynamic Table Pruning)
     clarification_data = None
-    if ocr_text and len(ocr_text) > 20:
+    ccr_source_text = f"{extracted_text}\n\n{ocr_text}" if (extracted_text and extracted_text != ocr_text) else (ocr_text or extracted_text)
+    if ccr_source_text and len(ccr_source_text) > 20:
         try:
             logger.info("Extracting clarification table items and due dates using deterministic CCR parser...")
-            clarification_data = ccr_parser.parse_ccr_data(ocr_text)
+            clarification_data = ccr_parser.parse_ccr_data(ccr_source_text)
             num_items = len(clarification_data.get("clarifications", []))
             logger.info(f"CCR parser extraction completed: {num_items} deficient items found.")
         except Exception as ccr_err:
@@ -346,13 +347,16 @@ def process_single_leave_record(record_data: dict) -> dict:
                 generated_docx_bytes = f.read()
 
             output_s3_key = f"clarification_letters/{leave_id}/Clarification_Letter_{leave_id}.docx"
-            s3_client.upload_file(
-                Filename=tmp_path,
-                Bucket=S3_BUCKET,
-                Key=output_s3_key
-            )
-            output_s3_uri = f"s3://{S3_BUCKET}/{output_s3_key}"
-            logger.info(f"Staged ephemeral clarification letter at {output_s3_uri}")
+            try:
+                s3_client.upload_file(
+                    Filename=tmp_path,
+                    Bucket=S3_BUCKET,
+                    Key=output_s3_key
+                )
+                output_s3_uri = f"s3://{S3_BUCKET}/{output_s3_key}"
+                logger.info(f"Staged ephemeral clarification letter at {output_s3_uri}")
+            except Exception as s3_err:
+                logger.warning(f"Could not upload generated docx to S3 ({s3_err}). Proceeding with in-memory docx bytes.")
         finally:
             if os.path.exists(tmp_path):
                 os.remove(tmp_path)
@@ -444,13 +448,16 @@ def process_single_leave_record(record_data: dict) -> dict:
         "ocr_length": len(ocr_text),
         "extracted_form": {"status": "STRIPPED_PHI_COMPLIANT"}
     }
-    s3_client.put_object(
-        Bucket=S3_BUCKET,
-        Key=log_key,
-        Body=json.dumps(log_payload, indent=2).encode("utf-8"),
-        ContentType="application/json"
-    )
-    logger.info(f"Saved processing log (PHI-stripped) to s3://{S3_BUCKET}/{log_key}")
+    try:
+        s3_client.put_object(
+            Bucket=S3_BUCKET,
+            Key=log_key,
+            Body=json.dumps(log_payload, indent=2).encode("utf-8"),
+            ContentType="application/json"
+        )
+        logger.info(f"Saved processing log (PHI-stripped) to s3://{S3_BUCKET}/{log_key}")
+    except Exception as log_err:
+        logger.warning(f"Could not save processing log to s3://{S3_BUCKET}/{log_key}: {log_err}")
 
     return {
         "leave_id": leave_id,
@@ -464,7 +471,8 @@ def process_single_leave_record(record_data: dict) -> dict:
         "determination_due_date": d_due,
         "triggered_rules_count": len(triggered_rules),
         "output_s3_uri": output_s3_uri,
-        "email_response_sent": email_sent
+        "email_response_sent": email_sent,
+        "docx_bytes_length": len(generated_docx_bytes) if generated_docx_bytes else 0
     }
 
 

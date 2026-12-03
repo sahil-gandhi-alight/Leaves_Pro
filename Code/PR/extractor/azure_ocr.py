@@ -25,10 +25,23 @@ def get_azure_di_key() -> str:
     if env_key:
         _cached_key = env_key
         return _cached_key
-    ssm = boto3.client("ssm", region_name=os.environ.get("AWS_REGION", "us-east-1"))
-    resp = ssm.get_parameter(Name=SSM_KEY_PATH, WithDecryption=True)
-    _cached_key = resp["Parameter"]["Value"].strip()
-    return _cached_key
+    region = os.environ.get("AWS_REGION", "us-east-1")
+    try:
+        ssm = boto3.client("ssm", region_name=region)
+        resp = ssm.get_parameter(Name=SSM_KEY_PATH, WithDecryption=True)
+        _cached_key = resp["Parameter"]["Value"].strip()
+        return _cached_key
+    except Exception:
+        for prof in ["SG-alight-dv", "SG-alight-dv-itops", "SG-alight-pr", "SG-alight", "default"]:
+            try:
+                sess = boto3.Session(profile_name=prof, region_name=region)
+                ssm = sess.client("ssm")
+                resp = ssm.get_parameter(Name=SSM_KEY_PATH, WithDecryption=True)
+                _cached_key = resp["Parameter"]["Value"].strip()
+                return _cached_key
+            except Exception:
+                continue
+    raise RuntimeError(f"Could not retrieve Azure DI key from SSM path {SSM_KEY_PATH}")
 
 def extract_text_from_pdf_bytes(pdf_bytes: bytes, max_wait_seconds: int = 90) -> str:
     key = get_azure_di_key()

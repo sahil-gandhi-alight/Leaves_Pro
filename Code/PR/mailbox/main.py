@@ -156,9 +156,13 @@ def mark_message_read(token: str, message_id: str):
 
 def parse_claims_from_email(subject: str, body: str, attachments: list) -> list:
     clean_body = re.sub(r"<style[^>]*>.*?</style>", "", body, flags=re.DOTALL | re.IGNORECASE)
+    # keep line structure: the clarification parser relies on "Decision:" / "CCR notes:" blocks being on their own lines
+    clean_body = re.sub(r"<br\s*/?>|</(?:p|div|li|tr|h[1-6])\s*>", "\n", clean_body, flags=re.IGNORECASE)
     clean_body = re.sub(r"<[^>]+>", " ", clean_body)
     clean_body = html.unescape(clean_body)
-    clean_body = re.sub(r"[ \t]+", " ", clean_body).strip()
+    clean_body = re.sub(r"[ \t\xa0]+", " ", clean_body)
+    clean_body = re.sub(r" *\n *", "\n", clean_body)
+    clean_body = re.sub(r"\n{3,}", "\n\n", clean_body).strip()
 
     # Determine tenant from subject or body
     combined_text = f"{subject}\n{clean_body}".upper()

@@ -31,7 +31,7 @@ INPUT_FOLDER = os.environ.get("MAILBOX_INPUT_FOLDER", "Inbox")
 S3_BUCKET = os.environ.get("S3_BUCKET_NAME", "auto-idp-leave-documents-dv-us-east-1-w8gbrsu")
 SQS_QUEUE_URL = os.environ.get(
     "SQS_QUEUE_URL",
-    "https://sqs.us-east-1.amazonaws.com/290788636362/auto-idp-leave-clarification-dv-input-queue"
+    "https://sqs.us-east-1.amazonaws.com/290788636362/auto-idp-leave-extractor-input-dv-queue"
 )
 
 s3_client = boto3.client("s3", region_name=os.environ.get("AWS_REGION", "us-east-1"))
@@ -476,6 +476,7 @@ def get_candidate_messages(token: str, include_read: bool = False, max_items: in
 
 def lambda_handler(event, context):
     logger.info("Starting Mailbox Scan cycle for %s (event: %s)", USER_EMAIL, json.dumps(event, default=str))
+
 
     # Allow duplicate ingestions or manual force reprocessing
     include_read = event.get("include_read", False) if isinstance(event, dict) else False
